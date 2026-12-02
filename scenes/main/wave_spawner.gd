@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 	var is_elite: bool = _queue.pop_front()
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
 	enemies_root.add_child(enemy)
-	var health := _wave.health_multiplier * health_factor
+	var health := _wave.health_multiplier * health_factor * board.map.health_multiplier
 	if is_elite:
 		enemy.setup(_wave.elite, _elite_element, health, board)
 		enemy.set_meta("elite", true)
