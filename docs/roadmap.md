@@ -30,14 +30,16 @@ Mise à jour à chaque fin de session (skill `fin-de-session`). Garder ce fichie
 - [x] Nouvelle interface selon la maquette (barre du haut, colonne droite, barre du bas, minicarte, aide H)
 - [x] Partie raccourcie à 10 vagues (réglable), gains de stigmates bien visibles
 - [x] Stigmates gagnés sur les élites dont on choisit la corruption
+- [x] Courbe de PV lissée (+25 % par vague) et modes de difficulté Normal / Difficile / Cauchemar
 - [ ] Équilibrage après la session de test
 
 ## Prochaine étape
 
-Session de test de Vespper (armures, élites, arbre d'améliorations, nouveaux noms), puis équilibrage. Ensuite : Schisme (opposés côte à côte), puis fusions de corruptions (noms et idées dans le GDD), puis portes qui s'ouvrent.
+Session de test de Vespper dans les trois modes : la tension monte-t-elle au fil des vagues ? Ensuite, plan de l'audit du 2026-12-02 : retours visuels (flash à l'impact, mort des ennemis, or et vies qui s'affichent), puis sons, tours qui grandissent, écran de fin et score, méta-progression, rôle actif du joueur pendant les vagues.
 
 ## Journal
 
+- 2026-12-02 — Modes de difficulté (Normal, Difficile, Cauchemar) choisis au départ, courbe de PV sans paliers, script `tools/balance.sh`.
 - 2026-11-27 — Élites choisis : leur corruption au choix du joueur, stigmate si on les tue tous.
 - 2026-11-27 — Partie de 10 vagues, stigmates annoncés et marqués dans les prochaines vagues.
 - 2026-11-27 — Nouvelle interface : barres, prochaines vagues, minicarte, infos au survol, aide (H).

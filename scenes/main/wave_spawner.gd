@@ -11,6 +11,9 @@ const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
 @export var board: Board
 @export var enemies_root: Node
 
+## Multiplicateur de PV du mode de difficulté, appliqué à tous les ennemis.
+var health_factor: float = 1.0
+
 var _wave: WaveData
 ## File d'apparition : true = élite, false = ennemi normal.
 var _queue: Array[bool] = []
@@ -60,11 +63,12 @@ func _process(delta: float) -> void:
 	var is_elite: bool = _queue.pop_front()
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
 	enemies_root.add_child(enemy)
+	var health := _wave.health_multiplier * health_factor
 	if is_elite:
-		enemy.setup(_wave.elite, _elite_element, _wave.health_multiplier, board)
+		enemy.setup(_wave.elite, _elite_element, health, board)
 		enemy.set_meta("elite", true)
 	else:
-		enemy.setup(_wave.enemy, _wave.element, _wave.health_multiplier, board, _wave.armor)
+		enemy.setup(_wave.enemy, _wave.element, health, board, _wave.armor)
 	enemy_spawned.emit(enemy)
 	if _queue.is_empty():
 		spawning_finished.emit()

@@ -36,13 +36,22 @@ func _process(_delta: float) -> bool:
 		0:
 			if _frame < 2:
 				return false
+			# Choix du mode de difficulté au démarrage
+			_check(_main.hud.is_mode_choice_visible(), "choix du mode affiché au démarrage")
+			_check(_main.is_paused(), "temps arrêté pendant le choix du mode")
+			_key(KEY_SPACE)
+			_check(_main.wave_index == 0, "Espace ne lance pas de vague pendant le choix du mode")
+			_main.hud.mode_chosen.emit(1)
+			_check(not _main.hud.is_mode_choice_visible() and not _main.is_paused(), "mode choisi : le temps repart")
+			_check(_main.mode == _main.modes[1] and _main.lives == _main.modes[1].start_lives, "le mode Difficile donne ses vies")
+			_check(_main.spawner.health_factor == _main.modes[1].health_multiplier, "le mode règle les PV des ennemis")
 			_key(KEY_1)
 			_click(_main.board.cell_to_world(_cell))
 			_step = 1
 		1:
 			_check(_main.waves.size() == _main.rules.wave_limit, "partie raccourcie à %d vagues" % _main.rules.wave_limit)
 			_check(_main.towers().size() == 1, "clic gauche : chantier d'Arbalète posé")
-			_check(_main.gold == _main.rules.start_gold - _main.tower_types[0].cost, "coût de l'Arbalète dépensé")
+			_check(_main.gold == _main.mode.start_gold - _main.tower_types[0].cost, "coût de l'Arbalète dépensé")
 			var site: Tower = _main.towers()[0]
 			_check(not site.is_built(), "la tour n'est pas construite tout de suite")
 			_check(not site.can_upgrade(), "pas d'amélioration pendant le chantier")

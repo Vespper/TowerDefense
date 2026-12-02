@@ -4,6 +4,7 @@ extends SceneTree
 ## Lancer : tools/test.sh tests/test_game.gd
 ## Options après « -- » : « passive » pour ne rien construire (doit mener à la défaite),
 ## « rush » pour lancer chaque vague dès que possible (bonus d'avance, vagues qui se chevauchent),
+## « mode=1 » pour jouer le mode Difficile (2 : Cauchemar ; 0, par défaut : Normal),
 ## « shot=60 » pour enregistrer une capture d'écran à 60 s de jeu (tools/screenshot.sh, pas en headless).
 
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
@@ -32,6 +33,8 @@ var _element_turn: int = 0
 var _upgrade_next: bool = false
 var _ready_done: bool = false
 var _rush: bool = false
+## Mode de difficulté joué (index dans Main.modes) : « mode=1 » pour Difficile, « mode=2 » pour Cauchemar.
+var _mode: int = 0
 
 
 func _initialize() -> void:
@@ -44,6 +47,10 @@ func _initialize() -> void:
 			_rush = true
 		elif arg.begins_with("out="):
 			_shot_path = arg.trim_prefix("out=")
+		elif arg.begins_with("mode="):
+			_mode = int(arg.trim_prefix("mode="))
+	# Mode imposé : pas de fenêtre de choix
+	Main.preset_mode = _mode
 	_main = MAIN_SCENE.instantiate()
 	root.add_child(_main)
 	print("Test partie (%s)" % ("passif" if _passive else "joueur automatique"))
@@ -159,7 +166,7 @@ func _report() -> void:
 	var levels := 0
 	for t in _main.towers():
 		levels += t.level
-	print("Résultat : %s après %.0f s — %d vagues vaincues sur %d, vies %d/%d, or %d, %d tours (niveaux cumulés %d), %d corruptions" % [
-		result, _elapsed, _main.waves_cleared, _main.waves.size(),
-		_main.lives, _main.rules.start_lives, _main.gold, _main.towers().size(), levels, _main.elements.size()
+	print("Résultat : %s (%s) après %.0f s — %d vagues vaincues sur %d, vies %d/%d, or %d, %d tours (niveaux cumulés %d), %d corruptions" % [
+		result, _main.mode.display_name, _elapsed, _main.waves_cleared, _main.waves.size(),
+		_main.lives, _main.mode.start_lives, _main.gold, _main.towers().size(), levels, _main.elements.size()
 	])

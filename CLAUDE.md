@@ -47,6 +47,7 @@ S'il y a des modifications locales non commitées dans son clone, ne rien écras
 - `tools/test.sh` : tests headless `tests/test_*.gd`, n'affiche que les résultats (dont une partie complète jouée automatiquement).
 - `tools/screenshot.sh [secondes] [fichier]` : partie automatique et capture d'écran, pour vérifier un changement visuel sans ouvrir l'éditeur.
 - `tools/wave_table.py` : régénère le tableau de `docs/wiki/vagues.md` depuis `data/waves/*.tres`. À lancer après chaque changement de vague.
+- `tools/balance.sh [modes]` : une partie automatique par mode de difficulté, avec et sans « rush », en parallèle. À lancer après chaque changement d'équilibrage.
 - `tools/run.sh` : lance le jeu.
 - `tools/style/build.sh` : régénère les planches de style (`docs/design/img/style/`).
 
