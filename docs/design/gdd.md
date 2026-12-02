@@ -18,16 +18,16 @@ Ce projet est aussi un banc d'essai : ce qui marche ici sera repris dans le rogu
 ## Boucle de jeu
 
 1. Préparation : on voit la prochaine vague et un compte à rebours ; on commande des tours au bâtisseur, on améliore ou vend, on dépense ses stigmates.
-2. La vague part toute seule à la fin du compte à rebours (30 s avant la première, puis 30 s après la fin des apparitions de la précédente ; si plus aucun ennemi n'est sur le terrain, le compte à rebours tombe à 3 s). On peut la lancer plus tôt : 0,5 or par seconde gagnée. Les vagues peuvent donc se chevaucher.
+2. La vague part toute seule à la fin du compte à rebours (20 s avant la première, puis 20 s après la fin des apparitions de la précédente ; si plus aucun ennemi n'est sur le terrain, le compte à rebours tombe à 3 s). On peut la lancer plus tôt : 0,5 or par seconde gagnée. Les vagues peuvent donc se chevaucher.
 3. Chaque ennemi tué rapporte de l'or ; chaque ennemi qui sort coûte des vies.
 4. Quand tous les ennemis d'une vague sont morts ou sortis : intérêts sur l'or gardé, bonus de fin de vague, et un stigmate si tous ses élites ont été tués.
 5. Victoire après la dernière vague ; défaite à 0 vie.
 
 ## Cartes
 
-- Grille de 40 × 24 cases, plus grande que l'écran, **chemin fixe** défini dans une `MapData` (`data/maps/`) par ses coins. Les cases hors du chemin sont constructibles, sauf les ruines.
-- Carte jouée : « Charnier », un chemin de 146 cases en deux boucles (serpentin à gauche, grand tour à droite), 7 ruines et 12 terres corrompues. La première carte, « Serpent » (24 × 15, 93 cases), reste dans `data/maps/`.
-- **Caméra** : elle suit le bâtisseur ; molette pour zoomer, clic molette glissé pour regarder ailleurs, C pour recentrer.
+- Grille de 25 × 13 cases qui tient entièrement à l'écran, **chemin fixe** défini dans une `MapData` (`data/maps/`) par ses coins. Les cases hors du chemin sont constructibles, sauf les ruines.
+- Carte jouée : « Fosse », 25 × 13, un chemin en S de 73 cases, 4 ruines sur les cases clés (intérieur des deux virages) et 12 terres corrompues. Les anciennes cartes, « Charnier » (40 × 24, 146 cases) et « Serpent » (24 × 15, 93 cases), restent dans `data/maps/`.
+- **Caméra** : fixe, toute la carte est visible dans la zone de jeu (pas de défilement ni de minicarte). Plus tard, la carte pourra grandir avec des zones qui s'ouvrent au fil de la partie.
 - **Pause** (P) : le temps s'arrête, mais on peut lire, regarder la carte et donner des ordres (pose, amélioration, démolition), qui s'exécutent à la reprise. Pour laisser aux débutants le temps de lire.
 - **Terres corrompues** : quelques cases portent une corruption. Une tour de cette corruption y fait +25 % de dégâts, une tour de la corruption opposée −25 %. La roue compte aussi pour le placement. Plus tard, le **biome** de la carte décidera quelles corruptions dominent.
 - **Ruines** : des obstacles bloquent les meilleures cases. Un clic paie 20 or et le bâtisseur va les démolir (4 s). Chaque ruine pose une question : démolir tôt pour une bonne case, ou garder l'or ?
@@ -120,7 +120,7 @@ Le rôle vient de l'**archétype**, la corruption vient de la **vague**.
 
 Clavier + souris. Voir le tableau du `README.md`.
 
-Interface : en haut les ressources et la vague, à droite les 3 prochaines vagues, la roue et la minicarte, en bas la tour choisie, les boutons de construction et le détail de ce qu'on survole. La pause (P) et l'aide (H) laissent le temps de tout lire.
+Interface : en haut les ressources et la vague, à droite les 3 prochaines vagues et la roue, en bas la tour choisie, les boutons de construction et le détail de ce qu'on survole. La pause (P) et l'aide (H) laissent le temps de tout lire.
 
 ## Direction artistique (prototype)
 

@@ -14,6 +14,8 @@ extends Resource
 @export var corrupted_cells: Dictionary[Vector2i, int] = {}
 ## Ruines : cases bloquées au départ, que le bâtisseur peut démolir contre de l'or.
 @export var ruins: Array[Vector2i] = []
+## Multiplicateur de PV des ennemis sur cette carte : un chemin court laisse moins de temps aux tours.
+@export var health_multiplier: float = 1.0
 
 
 ## Toutes les cases du chemin, dans l'ordre.

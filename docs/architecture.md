@@ -29,7 +29,7 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 ├── Projectiles               projectiles et effets de zone
 ├── WaveSpawner               fait apparaître les ennemis d'une WaveData
 ├── Builder (builder.tscn)    bâtisseur : déplacement au clavier, file de chantiers
-├── Camera (game_camera.gd)   suit le bâtisseur, zoom molette, clic molette glissé, C pour recentrer
+├── Camera (game_camera.gd)   fixe : cadre toute la carte dans la zone de jeu, secousse à la perte de vie
 ├── Hud (hud.tscn)            interface ; renvoie les clics à Main par signaux
 └── Effects                   créé par Main : éclatements, « +or », « -vies », au-dessus du reste
 ```
@@ -60,14 +60,13 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 ## Pause et caméra
 
 - `Main` est en `PROCESS_MODE_ALWAYS`, ses enfants de jeu (Board, Ruins, Towers, Enemies, Projectiles, WaveSpawner, Builder) en `PAUSABLE`. `Main.toggle_pause()` (action `pause_game`, P) met `get_tree().paused` ; l'interface, la caméra et les ordres restent actifs, `Main._process` ne fait plus avancer le compte à rebours.
-- `GameCamera` (`scenes/main/game_camera.gd`) suit `target` (le bâtisseur), limitée à la carte plus des marges pour l'interface (`set_bounds`). La souris est convertie en coordonnées du monde avec `get_canvas_transform()` (les tests font l'inverse pour cliquer).
+- `GameCamera` (`scenes/main/game_camera.gd`) est fixe : `frame()` centre toute la carte dans `Hud.play_area()` (zoom 1), et `shake()` secoue la vue. La souris est convertie en coordonnées du monde avec `get_canvas_transform()` (les tests font l'inverse pour cliquer).
 
 ## Interface
 
-- `Hud` (`scenes/ui/hud.gd`) construit sa mise en page dans le code (`_build_layout`) : barre du haut (or, vies, stigmates, vague, Lancer / vitesse / Aide), colonne droite (prochaines vagues, roue, `Minimap`), barre du bas (tour choisie, boutons de construction, infos au survol), message central et panneau d'aide (H).
-- Tailles en constantes (`TOP_HEIGHT`, `SIDE_WIDTH`, `BOTTOM_HEIGHT`) ; `Hud.play_area()` donne la zone de jeu restante, et `Main` règle les limites de la caméra avec ces marges.
+- `Hud` (`scenes/ui/hud.gd`) construit sa mise en page dans le code (`_build_layout`) : barre du haut (or, vies, stigmates, vague, Lancer / vitesse / Aide), colonne droite (prochaines vagues, roue), barre du bas (tour choisie, boutons de construction, infos au survol), message central et panneau d'aide (H).
+- Tailles en constantes (`TOP_HEIGHT`, `SIDE_WIDTH`, `BOTTOM_HEIGHT`) ; `Hud.play_area()` donne la zone de jeu restante, et `Main` y cadre la caméra (`GameCamera.frame`).
 - `Main` pousse l'état (`set_gold`, `set_upcoming`, `set_info`…) ; le texte au survol vient de `Main._info_at(cell)` (tour, ruine ou terre).
-- `Minimap` (`scenes/ui/minimap.gd`) redessine toutes les 0,1 s chemin, terres, ruines, tours, ennemis, bâtisseur et cadre de la vue ; un clic émet `view_requested`, et `Main` y déplace la caméra.
 
 ## Vagues
 
@@ -87,4 +86,4 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 - `tests/test_input.gd` : souris et clavier simulés (commander une tour, attendre le bâtisseur, améliorer avec chantier et choisir la branche B avec I, vendre, débloquer une corruption, bonus et malus des terres, démolir une ruine, déplacer le bâtisseur, lancer une vague en avance).
 - `tests/test_game.gd` : partie complète jouée par un joueur automatique (corruptions dans un ordre fixe, tours aux cases qui couvrent le plus de chemin) ; `-- passive` ne construit rien et doit perdre. La ligne « Résultat » sert de repère d'équilibrage.
 - `Main` expose `try_build`, `try_upgrade`, `sell`, `buy_element`, `start_next_wave` pour que les tests jouent sans souris.
-- **Retours visuels** (« juice ») : dessinés en code, sans assets. Flash blanc de l'ennemi touché (`Enemy.take_damage`, pas pour le poison), recul de la tour au tir (`Tower`), éclatement et « +or » à la mort, « -vies », bord rouge (`Hud.flash_damage`) et secousse (`GameCamera.shake`, via `offset` pour ne pas gêner le suivi) à la perte de vie. Point d'entrée côté partie : `Main._on_enemy_died` et `Main._feedback_life_lost`.
+- **Retours visuels** (« juice ») : dessinés en code, sans assets. Flash blanc de l'ennemi touché (`Enemy.take_damage`, pas pour le poison), recul de la tour au tir (`Tower`), éclatement et « +or » à la mort, « -vies », bord rouge (`Hud.flash_damage`) et secousse (`GameCamera.shake`, via `offset`) à la perte de vie. Point d'entrée côté partie : `Main._on_enemy_died` et `Main._feedback_life_lost`.

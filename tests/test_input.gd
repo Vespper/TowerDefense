@@ -11,7 +11,7 @@ var _frame: int = 0
 var _step: int = 0
 var _failures: int = 0
 var _checks: int = 0
-var _cell := Vector2i(2, 6)
+var _cell := Vector2i(2, 4)
 var _builder_start: Vector2
 var _gold_before_call: int = 0
 var _bonus_expected: int = 0
@@ -145,7 +145,7 @@ func _process(_delta: float) -> bool:
 			_check(_main.hud.announcement() == "+1 stigmate", "annonce affichée")
 			_paused_enemy = _main.enemies_root.get_child(0) if _main.enemies_root.get_child_count() > 0 else null
 			_paused_pos = _paused_enemy.global_position if _paused_enemy else Vector2.ZERO
-			_paused_site = _main.try_build(0, Vector2i(2, 7))
+			_paused_site = _main.try_build(0, Vector2i(3, 7))
 			_check(_paused_site != null, "en pause, on peut encore commander une tour")
 			_paused_frames = 0
 			_step = 9

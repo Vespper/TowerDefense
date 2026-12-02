@@ -4,4 +4,5 @@
 
 [resource]
 script = ExtResource("1")
-
+first_wave_delay = 20.0
+wave_gap = 20.0

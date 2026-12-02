@@ -85,10 +85,8 @@ func _ready() -> void:
 	var board_rect := Rect2(board.global_position, Vector2(board.columns, board.rows) * board.cell_size)
 	builder.bounds = board_rect.grow(-12)
 	builder.global_position = board.cell_to_world(Vector2i(board.columns / 2, board.rows / 2))
-	# La caméra suit le bâtisseur ; marges pour l'interface (barre du haut, panneau de droite)
-	camera.target = builder
-	camera.global_position = builder.global_position
-	camera.set_bounds(board_rect, 10, Hud.TOP_HEIGHT + 10, Hud.SIDE_WIDTH + 10, Hud.BOTTOM_HEIGHT + 10)
+	# Caméra fixe : toute la carte est visible dans la zone de jeu
+	camera.frame(board_rect, Hud.play_area())
 	next_wave_in = rules.first_wave_delay
 	_spawn_ruins()
 	spawner.enemy_spawned.connect(_on_enemy_spawned)
@@ -101,10 +99,6 @@ func _ready() -> void:
 	hud.element_requested.connect(buy_element)
 	hud.elite_chosen.connect(choose_elite)
 	hud.set_tower_types(tower_types)
-	hud.setup_minimap(board, camera, self)
-	hud.view_requested.connect(func(world: Vector2) -> void:
-		camera.following = false
-		camera.global_position = world)
 	hud.mode_chosen.connect(choose_mode)
 	if modes.is_empty():
 		_refresh_hud()

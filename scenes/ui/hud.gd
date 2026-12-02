@@ -14,7 +14,6 @@ signal sell_requested
 signal speed_toggled
 signal element_requested(element: Element.Type)
 signal elite_chosen(wave_index: int, element: Element.Type)
-signal view_requested(world_position: Vector2)
 signal mode_chosen(index: int)
 
 ## Taille des zones (px, écran de 1280 × 720). La zone de jeu visible est le reste.
@@ -40,9 +39,7 @@ Clic sur une tour : la choisir · Clic sur une ruine : la démolir (or)
 U / I : améliorer (au niveau 1, U = branche A, I = branche B)
 V ou Suppr : vendre · Échap ou clic droit : annuler
 Espace : lancer la vague en avance (contre de l'or)
-P : pause (on peut encore donner des ordres) · F : vitesse
-Molette : zoom · Clic molette glissé : déplacer la vue · C : recentrer
-Clic sur la minicarte : y regarder · H : cette aide
+P : pause (on peut encore donner des ordres) · F : vitesse · H : cette aide
 
 [b]Rappels[/b]
 
@@ -61,7 +58,6 @@ var _start_button: Button
 var _speed_button: Button
 var _upcoming_box: VBoxContainer
 var _element_wheel: ElementWheel
-var _minimap: Minimap
 var _selection_title: Label
 var _selection_stats: Label
 var _selection_hint: Label
@@ -161,11 +157,6 @@ func _build_layout() -> void:
 	_element_wheel.custom_minimum_size = Vector2(0, 132)
 	_element_wheel.element_pressed.connect(element_requested.emit)
 	side_box.add_child(_element_wheel)
-	_header(side_box, "Carte")
-	_minimap = Minimap.new()
-	_minimap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_minimap.view_requested.connect(view_requested.emit)
-	side_box.add_child(_minimap)
 
 	# Barre du bas
 	var bottom := _panel(root, Rect2(0, 720 - BOTTOM_HEIGHT, 1280, BOTTOM_HEIGHT), COLOR_BG)
@@ -501,10 +492,6 @@ func _add_elite_choice(parent: Control, w: Dictionary) -> void:
 
 func set_speed(multiplier: float) -> void:
 	_speed_button.text = "×%d (F)" % int(multiplier)
-
-
-func setup_minimap(board: Board, camera: Camera2D, main: Node) -> void:
-	_minimap.setup(board, camera, main)
 
 
 ## Infos de ce qu'on survole sur la carte (texte BBCode). Vide : rappel des commandes de base.

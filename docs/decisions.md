@@ -29,3 +29,7 @@ Une ligne par décision, la plus récente en bas. Ce qui est écrit ici n'est pl
 | 2026-12-02 | Progression | D'une partie à l'autre : **fusions débloquées par des défis** et **monnaie de méta** (talents permanents). |
 | 2026-12-02 | Bâtisseur | Raison d'être : **le joueur ne reste jamais passif**. Le déplacement jusqu'aux tours n'est qu'un moyen, qu'on peut changer ; on cherchera un rôle actif pendant les vagues. |
 | 2026-12-02 | Sons | Packs libres de droits CC0 (Kenney) acceptés ; Claude annonce les packs avant de les télécharger. |
+| 2026-12-02 | Carte | Retour de la session de test : la carte était trop grande. Nouvelle carte « Fosse » (25 × 13, chemin en S de 73 cases) qui tient **entièrement à l'écran** : caméra fixe, plus de minicarte ni de défilement. Des zones qui s'ouvrent au fil de la partie pourront agrandir la carte plus tard. Chaque carte a son multiplicateur de PV (`MapData.health_multiplier`). |
+| 2026-12-02 | Ruines | Les ruines ne servaient à rien : il restait toujours assez de bonnes cases. Elles bloquent maintenant **les cases clés** (intérieur des virages, qui couvrent le plus de chemin) : les démolir devient un vrai investissement. |
+| 2026-12-02 | Durée | Une partie doit durer **environ 10 minutes** au plus. Attente avant la première vague et entre deux vagues ramenée de 30 s à 20 s. |
+| 2026-12-02 | Interface | L'interface est à refaire : trop d'infos à la fois, boutons des tours et roue des corruptions peu clairs. Maquette proposée et validée avant de coder. |
