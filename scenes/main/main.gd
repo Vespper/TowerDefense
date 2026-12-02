@@ -98,7 +98,7 @@ func _ready() -> void:
 	hud.speed_toggled.connect(_toggle_speed)
 	hud.element_requested.connect(buy_element)
 	hud.elite_chosen.connect(choose_elite)
-	hud.set_tower_types(tower_types)
+	hud.set_tower_types(tower_types, rules.strong_multiplier, rules.weak_multiplier)
 	hud.mode_chosen.connect(choose_mode)
 	if modes.is_empty():
 		_refresh_hud()
@@ -477,7 +477,7 @@ func _check_wave_cleared(w: int) -> void:
 	gold += rules.interest(gold) + rules.wave_bonus(number)
 	if rules.gives_essence(number):
 		essences += 1
-		hud.announce("+1 stigmate ! Clique sur la roue pour débloquer une corruption")
+		hud.announce("+1 stigmate ! Clique sur une corruption verrouillée, en bas, pour la débloquer")
 	if has_elites(w):
 		if _elite_escaped.has(w):
 			hud.announce("Un élite est passé : stigmate de %s perdu" % Element.display_name(elite_choices[w]))
@@ -577,20 +577,27 @@ func _info_at(cell: Vector2i) -> String:
 			Element.color(terrain).to_html(false), Element.display_name(terrain),
 			Element.display_name(terrain), roundi((rules.terrain_bonus - 1.0) * 100.0),
 			Element.display_name(Element.opposite(terrain)), roundi((rules.terrain_malus - 1.0) * 100.0)]
-	if _build_index >= 0:
-		return Hud.tower_info(tower_types[_build_index])
 	return ""
 
 
-## Les 3 prochaines vagues pour la colonne de droite (celle en cours comprise).
+## Toutes les vagues pour la colonne de droite : la frise (état, élites, boss) et le détail de la prochaine.
+## `state` : « cleared » (vaincue), « current » (lancée, des ennemis restent), « upcoming » (pas lancée).
 func _upcoming_waves() -> Array:
 	var list := []
-	var first := wave_index - 1 if spawner.is_spawning() else wave_index
-	for i in range(maxi(first, 0), mini(first + 3, waves.size())):
+	for i in waves.size():
 		var w := waves[i]
-		var color := Element.color(w.element) if w.element != Element.Type.NONE else Color(0.45, 0.44, 0.42)
-		list.append({"number": i + 1, "index": i, "text": _wave_preview(i), "color": color,
-				"stigma": rules.gives_essence(i + 1), "elite": has_elites(i),
+		var state := "upcoming"
+		if i < wave_index:
+			# Une vague vaincue n'est plus suivie dans _alive_by_wave (voir _check_wave_cleared)
+			state = "current" if _alive_by_wave.has(i) else "cleared"
+		var neutral := w.element == Element.Type.NONE
+		var shape := "triangle" if w.enemy.flying else ("square" if w.armor == Armor.Type.CARAPACE else "circle")
+		list.append({"number": i + 1, "index": i, "state": state, "count": w.count, "enemy_name": w.enemy.display_name,
+				"kind": Armor.display_name(w.armor) if neutral else Element.display_name(w.element),
+				"kind_color": Color(0.62, 0.6, 0.66) if neutral else Element.color(w.element),
+				"shape": shape, "flying": w.enemy.flying,
+				"boss": w.enemy.lives_cost >= 5, "lives_cost": w.enemy.lives_cost,
+				"stigma": rules.gives_essence(i + 1), "elite": has_elites(i), "elite_count": w.elite_count,
 				"elite_choice": elite_choices.get(i, Element.Type.NONE), "choosable": i >= wave_index})
 	return list
 

@@ -34,15 +34,16 @@ Mise à jour à chaque fin de session (skill `fin-de-session`). Garder ce fichie
 - [x] Retours visuels sans assets : flash à l'impact, éclatement à la mort, « +or », bord rouge et secousse à la perte de vie, recul des tours
 - [x] Session de test de Vespper : carte trop grande, ruines inutiles, interface peu lisible, partie un peu longue
 - [x] Carte « Fosse » 25 × 13 entièrement visible (caméra fixe, plus de minicarte), ruines sur les cases clés, attente entre les vagues à 20 s
-- [ ] Refonte de l'interface (maquette à valider d'abord)
+- [x] Interface v2 (maquette validée) : frise des vagues, cartes des tours, plus de roue, détail au survol
 - [ ] Équilibrage après la session de test
 
 ## Prochaine étape
 
-Maquette de la nouvelle interface (moins d'infos à la fois, boutons des tours et roue des corruptions plus clairs), à faire valider par Vespper avant de coder. Ensuite, plan de l'audit du 2026-12-02 : sons, tours qui grandissent, écran de fin et score, méta-progression, rôle actif du joueur pendant les vagues.
+Session de test de Vespper sur la carte Fosse et la nouvelle interface (lisibilité, durée, difficulté). Ensuite, plan de l'audit du 2026-12-02 : sons, tours qui grandissent, écran de fin et score, méta-progression, rôle actif du joueur pendant les vagues.
 
 ## Journal
 
+- 2026-12-02 — Interface v2 : frise des vagues, prochaine vague en clair, fiche de la tour choisie, cartes des tours (disponible, trop chère, verrouillée), plus de roue, bulle de survol.
 - 2026-12-02 — Carte « Fosse » plus petite et entièrement visible, caméra fixe sans minicarte, ruines sur les cases clés, vagues plus rapprochées (20 s).
 - 2026-12-02 — Retours visuels : flash des ennemis touchés, éclatement et « +or » à la mort, bord rouge et secousse quand on perd une vie, recul des tours au tir.
 - 2026-12-02 — Modes de difficulté (Normal, Difficile, Cauchemar) choisis au départ, courbe de PV sans paliers, script `tools/balance.sh`.

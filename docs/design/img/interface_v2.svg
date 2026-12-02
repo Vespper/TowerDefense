@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 940" width="1280" height="940" font-family="Segoe UI, Noto Sans, sans-serif">
+  <!-- Maquette d'interface v2 (2026-12-02) — TowerDefense, carte Fosse 25 × 13, écran 1280 × 720.
+       Exemple : vague 3/10 en cours, 38 or, 18 vies, 1 stigmate, Cendre débloquée, une Arbalète choisie,
+       souris sur le bouton Démence (verrouillé). Les chiffres des tours sont des exemples. -->
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse" x="16" y="52">
+      <path d="M40 0H0V40" fill="none" stroke="#22231f" stroke-width="1"/>
+    </pattern>
+    <g id="ruin">
+      <rect width="40" height="40" fill="#2a2724"/>
+      <rect x="7" y="16" width="9" height="16" fill="#6e655a"/>
+      <rect x="18" y="10" width="9" height="22" fill="#7d7468"/>
+      <line x1="6" y1="33" x2="33" y2="27" stroke="#d8cfb8" stroke-width="3"/>
+    </g>
+    <g id="lock">
+      <rect x="-7" y="-2" width="14" height="11" rx="2" fill="#c79ce0"/>
+      <path d="M-4.5 -2v-4a4.5 4.5 0 0 1 9 0v4" fill="none" stroke="#c79ce0" stroke-width="2.2"/>
+    </g>
+  </defs>
+
+  <!-- ===================== Écran de jeu ===================== -->
+  <rect width="1280" height="720" fill="#121110"/>
+
+  <!-- 1. Barre du haut -->
+  <rect width="1280" height="44" fill="#161514"/>
+  <line x1="0" y1="44" x2="1280" y2="44" stroke="#2b2a26"/>
+  <circle cx="26" cy="22" r="8" fill="#f2d16b"/><text x="40" y="29" font-size="20" font-weight="600" fill="#f2d16b">38</text>
+  <path d="M96 16a5 5 0 0 1 8 -3a5 5 0 0 1 8 3c0 6 -8 11 -8 13c0 -2 -8 -7 -8 -13z" fill="#f07a6e"/><text x="118" y="29" font-size="20" font-weight="600" fill="#f07a6e">18</text>
+  <path d="M170 12l4 7l8 1l-6 5l2 8l-8 -4l-8 4l2 -8l-6 -5l8 -1z" fill="#c79ce0"/><text x="188" y="29" font-size="20" font-weight="600" fill="#c79ce0">1</text>
+  <text x="222" y="28" font-size="14" fill="#999485">Normal</text>
+  <text x="640" y="29" font-size="20" font-weight="600" fill="#e6e0d1" text-anchor="middle">Vague 3 / 10</text>
+  <rect x="960" y="7" width="196" height="30" rx="4" fill="#2e2a1f" stroke="#f2d16b"/>
+  <text x="1058" y="27" font-size="14" fill="#f2d16b" text-anchor="middle">Lancer la 4 ▸ +9 or  [Espace]</text>
+  <rect x="1164" y="7" width="52" height="30" rx="4" fill="#1e1d1b" stroke="#3a3833"/><text x="1190" y="27" font-size="14" fill="#e6e0d1" text-anchor="middle">×1 F</text>
+  <rect x="1224" y="7" width="44" height="30" rx="4" fill="#1e1d1b" stroke="#3a3833"/><text x="1246" y="27" font-size="14" fill="#e6e0d1" text-anchor="middle">? H</text>
+
+  <!-- Carte Fosse : 25 × 13 cases de 40 px, origine (16, 52) -->
+  <rect x="16" y="52" width="1000" height="520" fill="#191a17"/>
+  <rect x="16" y="52" width="1000" height="520" fill="url(#grid)"/>
+  <!-- terres corrompues -->
+  <g opacity="0.55">
+    <rect x="456" y="92" width="80" height="40" fill="#dbd1b3" opacity="0.35"/>
+    <rect x="336" y="212" width="80" height="40" fill="#dbad40" opacity="0.35"/>
+    <rect x="576" y="212" width="80" height="40" fill="#a866d1" opacity="0.35"/>
+    <rect x="376" y="372" width="80" height="40" fill="#4d8cc7" opacity="0.35"/>
+    <rect x="616" y="372" width="80" height="40" fill="#db5e2e" opacity="0.35"/>
+    <rect x="496" y="492" width="80" height="40" fill="#8cb338" opacity="0.35"/>
+  </g>
+  <!-- chemin en S -->
+  <g fill="#5b4a35">
+    <rect x="16" y="132" width="920" height="40"/>
+    <rect x="896" y="132" width="40" height="200"/>
+    <rect x="96" y="292" width="840" height="40"/>
+    <rect x="96" y="292" width="40" height="200"/>
+    <rect x="96" y="452" width="920" height="40"/>
+  </g>
+  <rect x="16" y="132" width="40" height="40" fill="#4f8a4a"/>
+  <rect x="976" y="452" width="40" height="40" fill="#a84b44"/>
+  <!-- ruines aux virages -->
+  <use href="#ruin" x="816" y="212"/><use href="#ruin" x="856" y="212"/>
+  <use href="#ruin" x="136" y="372"/><use href="#ruin" x="176" y="372"/>
+  <!-- tours -->
+  <g>
+    <circle cx="236" cy="232" r="120" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+    <rect x="219" y="215" width="34" height="34" fill="#33332e"/><rect x="223" y="219" width="26" height="26" fill="#b8b3a8"/>
+    <rect x="217" y="213" width="38" height="38" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="259" y="215" width="34" height="34" fill="#33332e"/><rect x="263" y="219" width="26" height="26" fill="#b8b3a8"/><circle cx="276" cy="232" r="6" fill="#3f3f4c"/>
+    <rect x="739" y="215" width="34" height="34" fill="#33332e"/><rect x="743" y="219" width="26" height="26" fill="#b8b3a8"/><path d="M750 226l8 6l-4 2l8 8" stroke="#6650cc" stroke-width="3" fill="none"/>
+    <rect x="619" y="375" width="34" height="34" fill="#33332e"/><rect x="623" y="379" width="26" height="26" fill="#db5e2e"/>
+    <rect x="499" y="375" width="34" height="34" fill="#33332e"/><rect x="503" y="379" width="26" height="26" fill="#b8b3a8"/>
+  </g>
+  <!-- ennemis sur le chemin -->
+  <g>
+    <circle cx="420" cy="312" r="10" fill="#c46a4f"/><circle cx="470" cy="312" r="10" fill="#c46a4f"/>
+    <circle cx="525" cy="312" r="12" fill="#c46a4f" stroke="#f2d16b" stroke-width="2"/>
+    <path d="M518 299v-7l3.5 4l3.5 -6l3.5 6l3.5 -4v7z" fill="#f2d16b"/>
+    <circle cx="580" cy="312" r="10" fill="#ffffff"/>
+    <circle cx="300" cy="312" r="16" fill="#db5e2e" fill-opacity="0" stroke="#db5e2e" stroke-width="2" stroke-opacity="0.7"/>
+    <text x="300" y="290" font-size="16" font-weight="700" fill="#f2d16b" text-anchor="middle" stroke="#000" stroke-width="3" paint-order="stroke">+2</text>
+  </g>
+  <!-- bâtisseur -->
+  <circle cx="476" cy="272" r="11" fill="#e8f0ff" stroke="#3d7bd9" stroke-width="3"/>
+
+  <!-- 2. Colonne droite : vagues + tour choisie -->
+  <rect x="1028" y="52" width="244" height="520" fill="#161514"/>
+  <text x="1042" y="76" font-size="13" fill="#999485" letter-spacing="1">VAGUES</text>
+  <!-- frise des 10 vagues -->
+  <g font-size="11" text-anchor="middle">
+    <rect x="1042" y="86" width="20" height="20" rx="3" fill="#2b2a26"/><text x="1052" y="100" fill="#6d6a61">✓</text>
+    <rect x="1065" y="86" width="20" height="20" rx="3" fill="#2b2a26"/><text x="1075" y="100" fill="#6d6a61">✓</text>
+    <rect x="1088" y="86" width="20" height="20" rx="3" fill="#3a3524" stroke="#f2d16b" stroke-width="1.5"/><text x="1098" y="100" fill="#f2d16b" font-weight="700">3</text>
+    <rect x="1111" y="86" width="20" height="20" rx="3" fill="#24231f"/><text x="1121" y="100" fill="#e6e0d1">4</text>
+    <rect x="1134" y="86" width="20" height="20" rx="3" fill="#24231f"/><text x="1144" y="100" fill="#e6e0d1">5</text>
+    <path d="M1138 84v-5l2.5 3l3.5 -5l3.5 5l2.5 -3v5z" fill="#f2d16b"/>
+    <rect x="1157" y="86" width="20" height="20" rx="3" fill="#24231f"/><text x="1167" y="100" fill="#e6e0d1">6</text>
+    <rect x="1180" y="86" width="20" height="20" rx="3" fill="#24231f"/><text x="1190" y="100" fill="#e6e0d1">7</text>
+    <rect x="1203" y="86" width="20" height="20" rx="3" fill="#24231f"/><text x="1213" y="100" fill="#e6e0d1">8</text>
+    <rect x="1226" y="86" width="20" height="20" rx="3" fill="#24231f"/><text x="1236" y="100" fill="#e6e0d1">9</text>
+    <path d="M1230 84v-5l2.5 3l3.5 -5l3.5 5l2.5 -3v5z" fill="#f2d16b"/>
+    <rect x="1249" y="86" width="20" height="20" rx="3" fill="#3a1f1d" stroke="#f07a6e"/><text x="1259" y="100" fill="#f07a6e">☠</text>
+  </g>
+  <!-- prochaine vague, en clair -->
+  <rect x="1042" y="116" width="216" height="62" rx="4" fill="#1d1c1a"/>
+  <text x="1052" y="136" font-size="13" fill="#999485">Prochaine : vague 4 · dans 18 s</text>
+  <path d="M1062 148l9 16h-18z" fill="#e6e0d1"/>
+  <text x="1080" y="163" font-size="15" fill="#e6e0d1">10 Volants</text>
+  <rect x="1160" y="149" width="54" height="18" rx="9" fill="#2a2734"/><text x="1187" y="162" font-size="11" fill="#cfc8f0" text-anchor="middle">Spectre</text>
+  <text x="1220" y="162" font-size="11" fill="#999485">vol</text>
+
+  <!-- tour choisie (n'apparaît que si une tour est choisie) -->
+  <line x1="1042" y1="196" x2="1258" y2="196" stroke="#2b2a26"/>
+  <text x="1042" y="220" font-size="13" fill="#999485" letter-spacing="1">TOUR CHOISIE</text>
+  <rect x="1042" y="232" width="34" height="34" fill="#33332e"/><rect x="1046" y="236" width="26" height="26" fill="#b8b3a8"/>
+  <text x="1086" y="248" font-size="17" font-weight="600" fill="#e6e0d1">Arbalète</text>
+  <text x="1086" y="265" font-size="12" fill="#999485">niveau 1 · bonne contre Chair</text>
+  <g font-size="13" fill="#e6e0d1">
+    <text x="1042" y="294">Dégâts</text><text x="1258" y="294" text-anchor="end">6</text>
+    <text x="1042" y="314">Cadence</text><text x="1258" y="314" text-anchor="end">1,5 / s</text>
+    <text x="1042" y="334">Portée</text><text x="1258" y="334" text-anchor="end">3 cases</text>
+  </g>
+  <rect x="1042" y="350" width="106" height="64" rx="4" fill="#1e1d1b" stroke="#3a3833"/>
+  <text x="1095" y="370" font-size="12" fill="#999485" text-anchor="middle">U</text>
+  <text x="1095" y="387" font-size="13" fill="#e6e0d1" text-anchor="middle">Carreaux lourds</text>
+  <text x="1095" y="405" font-size="12" fill="#f2d16b" text-anchor="middle">dégâts ↑ · 18 or</text>
+  <rect x="1152" y="350" width="106" height="64" rx="4" fill="#1e1d1b" stroke="#3a3833"/>
+  <text x="1205" y="370" font-size="12" fill="#999485" text-anchor="middle">I</text>
+  <text x="1205" y="387" font-size="13" fill="#e6e0d1" text-anchor="middle">Rafale</text>
+  <text x="1205" y="405" font-size="12" fill="#f2d16b" text-anchor="middle">cadence ↑ · 18 or</text>
+  <rect x="1042" y="422" width="216" height="28" rx="4" fill="#1e1d1b" stroke="#3a3833"/>
+  <text x="1150" y="441" font-size="13" fill="#e6e0d1" text-anchor="middle">Vendre +9 or  [V]</text>
+
+  <!-- 3. Barre du bas : 9 boutons-cartes, touches 1 à 9 -->
+  <rect x="0" y="580" width="1280" height="140" fill="#161514"/>
+  <line x1="0" y1="580" x2="1280" y2="580" stroke="#2b2a26"/>
+  <text x="34" y="600" font-size="12" fill="#999485" letter-spacing="1">BASE</text>
+  <text x="404" y="600" font-size="12" fill="#999485" letter-spacing="1">CORRUPTIONS — chacune ×2 contre la suivante ▸</text>
+  <g font-size="13" text-anchor="middle">
+    <!-- Arbalète : disponible -->
+    <rect x="16" y="608" width="112" height="100" rx="5" fill="#1f1e1b" stroke="#6d6a61"/>
+    <text x="26" y="626" font-size="12" fill="#999485" text-anchor="start">1</text>
+    <rect x="55" y="616" width="34" height="34" fill="#33332e"/><rect x="59" y="620" width="26" height="26" fill="#b8b3a8"/>
+    <text x="72" y="672" fill="#e6e0d1">Arbalète</text><text x="72" y="696" font-size="15" font-weight="600" fill="#f2d16b">12</text>
+    <!-- Trébuchet : disponible -->
+    <rect x="136" y="608" width="112" height="100" rx="5" fill="#1f1e1b" stroke="#6d6a61"/>
+    <text x="146" y="626" font-size="12" fill="#999485" text-anchor="start">2</text>
+    <rect x="175" y="616" width="34" height="34" fill="#33332e"/><rect x="179" y="620" width="26" height="26" fill="#b8b3a8"/><circle cx="192" cy="633" r="6" fill="#3f3f4c"/>
+    <text x="192" y="672" fill="#e6e0d1">Trébuchet</text><text x="192" y="696" font-size="15" font-weight="600" fill="#f2d16b">25</text>
+    <!-- Encensoir : disponible -->
+    <rect x="256" y="608" width="112" height="100" rx="5" fill="#1f1e1b" stroke="#6d6a61"/>
+    <text x="266" y="626" font-size="12" fill="#999485" text-anchor="start">3</text>
+    <rect x="295" y="616" width="34" height="34" fill="#33332e"/><rect x="299" y="620" width="26" height="26" fill="#b8b3a8"/><path d="M306 626l8 6l-4 2l8 8" stroke="#6650cc" stroke-width="3" fill="none"/>
+    <text x="312" y="672" fill="#e6e0d1">Encensoir</text><text x="312" y="696" font-size="15" font-weight="600" fill="#f2d16b">30</text>
+
+    <!-- Ferveur : verrouillée -->
+    <rect x="404" y="608" width="112" height="100" rx="5" fill="#181716" stroke="#3a3833"/>
+    <text x="414" y="626" font-size="12" fill="#6d6a61" text-anchor="start">4</text>
+    <rect x="443" y="616" width="34" height="34" fill="#dbad40" opacity="0.3"/><use href="#lock" x="460" y="633"/>
+    <text x="460" y="672" fill="#dbad40">Ferveur</text><text x="460" y="696" font-size="13" fill="#c79ce0">✦ 1 stigmate</text>
+    <text x="522" y="664" font-size="14" fill="#6d6a61">▸</text>
+    <!-- Démence : verrouillée, survolée -->
+    <rect x="528" y="608" width="112" height="100" rx="5" fill="#221d27" stroke="#c79ce0" stroke-width="2"/>
+    <text x="538" y="626" font-size="12" fill="#6d6a61" text-anchor="start">5</text>
+    <rect x="567" y="616" width="34" height="34" fill="#a866d1" opacity="0.3"/><use href="#lock" x="584" y="633"/>
+    <text x="584" y="672" fill="#a866d1">Démence</text><text x="584" y="696" font-size="13" fill="#c79ce0">✦ 1 stigmate</text>
+    <text x="646" y="664" font-size="14" fill="#6d6a61">▸</text>
+    <!-- Abîme : verrouillée -->
+    <rect x="652" y="608" width="112" height="100" rx="5" fill="#181716" stroke="#3a3833"/>
+    <text x="662" y="626" font-size="12" fill="#6d6a61" text-anchor="start">6</text>
+    <rect x="691" y="616" width="34" height="34" fill="#4d8cc7" opacity="0.3"/><use href="#lock" x="708" y="633"/>
+    <text x="708" y="672" fill="#4d8cc7">Abîme</text><text x="708" y="696" font-size="13" fill="#c79ce0">✦ 1 stigmate</text>
+    <text x="770" y="664" font-size="14" fill="#6d6a61">▸</text>
+    <!-- Cendre : débloquée mais trop chère -->
+    <rect x="776" y="608" width="112" height="100" rx="5" fill="#1f1e1b" stroke="#6d6a61"/>
+    <text x="786" y="626" font-size="12" fill="#999485" text-anchor="start">7</text>
+    <rect x="815" y="616" width="34" height="34" fill="#33332e"/><rect x="819" y="620" width="26" height="26" fill="#db5e2e"/>
+    <text x="832" y="672" fill="#e6e0d1">Cendre</text><text x="832" y="696" font-size="15" font-weight="600" fill="#f07a6e">40</text>
+    <text x="894" y="664" font-size="14" fill="#6d6a61">▸</text>
+    <!-- Os : verrouillée -->
+    <rect x="900" y="608" width="112" height="100" rx="5" fill="#181716" stroke="#3a3833"/>
+    <text x="910" y="626" font-size="12" fill="#6d6a61" text-anchor="start">8</text>
+    <rect x="939" y="616" width="34" height="34" fill="#dbd1b3" opacity="0.3"/><use href="#lock" x="956" y="633"/>
+    <text x="956" y="672" fill="#dbd1b3">Os</text><text x="956" y="696" font-size="13" fill="#c79ce0">✦ 1 stigmate</text>
+    <text x="1018" y="664" font-size="14" fill="#6d6a61">▸</text>
+    <!-- Pourriture : verrouillée -->
+    <rect x="1024" y="608" width="112" height="100" rx="5" fill="#181716" stroke="#3a3833"/>
+    <text x="1034" y="626" font-size="12" fill="#6d6a61" text-anchor="start">9</text>
+    <rect x="1063" y="616" width="34" height="34" fill="#8cb338" opacity="0.3"/><use href="#lock" x="1080" y="633"/>
+    <text x="1080" y="672" fill="#8cb338">Pourriture</text><text x="1080" y="696" font-size="13" fill="#c79ce0">✦ 1 stigmate</text>
+    <text x="1146" y="664" font-size="14" fill="#6d6a61">↺</text>
+    <text x="1210" y="652" font-size="11" fill="#6d6a61">(revient à</text>
+    <text x="1210" y="666" font-size="11" fill="#6d6a61">Ferveur)</text>
+  </g>
+
+  <!-- 4. Bulle de survol (souris sur Démence) -->
+  <g>
+    <rect x="494" y="470" width="236" height="98" rx="5" fill="#0d0c0b" stroke="#a866d1"/>
+    <path d="M578 568l6 8l6 -8z" fill="#0d0c0b" stroke="#a866d1"/>
+    <rect x="579" y="566" width="10" height="3" fill="#0d0c0b"/>
+    <text x="506" y="492" font-size="15" font-weight="600" fill="#a866d1">Démence</text>
+    <text x="506" y="512" font-size="13" fill="#e6e0d1">×2 contre Abîme · ×0,5 contre Ferveur</text>
+    <text x="506" y="532" font-size="13" fill="#e6e0d1">Tour à 45 or une fois débloquée</text>
+    <text x="506" y="554" font-size="13" fill="#c79ce0">Clic : débloquer (1 stigmate)</text>
+  </g>
+
+  <!-- Repères numérotés -->
+  <g font-size="14" font-weight="700" fill="#fff" text-anchor="middle">
+    <circle cx="640" cy="60" r="11" fill="#d9413a"/><text x="640" y="65">1</text>
+    <circle cx="1256" cy="66" r="11" fill="#d9413a"/><text x="1256" y="71">2</text>
+    <circle cx="1256" cy="214" r="11" fill="#d9413a"/><text x="1256" y="219">3</text>
+    <circle cx="16" cy="592" r="11" fill="#d9413a"/><text x="16" y="597">4</text>
+    <circle cx="740" cy="470" r="11" fill="#d9413a"/><text x="740" y="475">5</text>
+    <circle cx="840" cy="200" r="11" fill="#d9413a"/><text x="840" y="205">6</text>
+  </g>
+
+  <!-- ===================== Légende ===================== -->
+  <rect x="0" y="720" width="1280" height="220" fill="#f4f1ea"/>
+  <text x="24" y="752" font-size="18" font-weight="700" fill="#222">Maquette d'interface v2 — moins d'infos à la fois, des boutons de tour lisibles, plus de roue</text>
+  <g font-size="14" fill="#333">
+    <text x="24" y="782"><tspan font-weight="700">1. Barre du haut</tspan> : seulement or, vies, stigmates et « Vague 3 / 10 ». Le détail de la vague quitte le centre de l'écran. Bouton Lancer avec le gain affiché.</text>
+    <text x="24" y="806"><tspan font-weight="700">2. Vagues</tspan> : frise des 10 vagues (✓ vaincues, couronne = élites, ☠ = boss) et la prochaine vague en clair : nombre, forme, armure, volants.</text>
+    <text x="24" y="830"><tspan font-weight="700">3. Tour choisie</tspan> : n'apparaît que si une tour est choisie. Stats en 3 lignes, les deux branches côte à côte (U / I) avec leur effet et leur prix, Vendre.</text>
+    <text x="24" y="854"><tspan font-weight="700">4. Boutons-cartes</tspan> : icône de la tour, touche, nom, prix en or. 3 états nets : disponible (prix doré), trop chère (prix rouge), verrouillée (cadenas, « 1 stigmate »).</text>
+    <text x="24" y="878"><tspan font-weight="700">   Plus de roue</tspan> : les 6 corruptions sont rangées dans l'ordre du cycle (▸ = ×2 contre la suivante). On débloque en cliquant sur le bouton verrouillé.</text>
+    <text x="24" y="902"><tspan font-weight="700">5. Bulle de survol</tspan> : le détail (forces et faiblesses, prix, action) ne s'affiche qu'au survol, à la place du panneau « Infos » et du texte d'aide permanents.</text>
+    <text x="24" y="926"><tspan font-weight="700">6. Carte</tspan> : la Fosse en entier, sans minicarte. Les ruines bloquent l'intérieur des virages.</text>
+  </g>
+</svg>

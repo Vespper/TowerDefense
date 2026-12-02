@@ -5,7 +5,8 @@ extends SceneTree
 ## Options après « -- » : « passive » pour ne rien construire (doit mener à la défaite),
 ## « rush » pour lancer chaque vague dès que possible (bonus d'avance, vagues qui se chevauchent),
 ## « mode=1 » pour jouer le mode Difficile (2 : Cauchemar ; 0, par défaut : Normal),
-## « shot=60 » pour enregistrer une capture d'écran à 60 s de jeu (tools/screenshot.sh, pas en headless).
+## « shot=60 » pour enregistrer une capture d'écran à 60 s de jeu (tools/screenshot.sh, pas en headless),
+## « select » pour choisir une tour juste avant la capture (fiche « Tour choisie » visible).
 
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
 const MAX_SECONDS := 3600.0
@@ -33,6 +34,8 @@ var _element_turn: int = 0
 var _upgrade_next: bool = false
 var _ready_done: bool = false
 var _rush: bool = false
+## Choisir une tour juste avant la capture d'écran.
+var _select_for_shot: bool = false
 ## Mode de difficulté joué (index dans Main.modes) : « mode=1 » pour Difficile, « mode=2 » pour Cauchemar.
 var _mode: int = 0
 
@@ -49,6 +52,8 @@ func _initialize() -> void:
 			_shot_path = arg.trim_prefix("out=")
 		elif arg.begins_with("mode="):
 			_mode = int(arg.trim_prefix("mode="))
+		elif arg == "select":
+			_select_for_shot = true
 	# Mode imposé : pas de fenêtre de choix
 	Main.preset_mode = _mode
 	_main = MAIN_SCENE.instantiate()
@@ -62,6 +67,10 @@ func _process(delta: float) -> bool:
 		_ready_done = true
 		_rank_spots()
 	_elapsed += delta
+	if _select_for_shot and _shot_at >= 0.0 and _elapsed >= _shot_at - 0.5 and not _main.towers().is_empty():
+		# Un peu avant la capture, pour que l'interface ait le temps de se mettre en page
+		_select_for_shot = false
+		_main._select_tower(_main.towers()[0])
 	if _shot_at >= 0.0 and _elapsed >= _shot_at:
 		_shot_at = -1.0
 		var err := root.get_texture().get_image().save_png(_shot_path)
