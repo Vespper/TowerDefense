@@ -31,14 +31,16 @@ Mise à jour à chaque fin de session (skill `fin-de-session`). Garder ce fichie
 - [x] Partie raccourcie à 10 vagues (réglable), gains de stigmates bien visibles
 - [x] Stigmates gagnés sur les élites dont on choisit la corruption
 - [x] Courbe de PV lissée (+25 % par vague) et modes de difficulté Normal / Difficile / Cauchemar
+- [x] Retours visuels sans assets : flash à l'impact, éclatement à la mort, « +or », bord rouge et secousse à la perte de vie, recul des tours
 - [ ] Équilibrage après la session de test
 
 ## Prochaine étape
 
-Session de test de Vespper dans les trois modes : la tension monte-t-elle au fil des vagues ? Ensuite, plan de l'audit du 2026-12-02 : retours visuels (flash à l'impact, mort des ennemis, or et vies qui s'affichent), puis sons, tours qui grandissent, écran de fin et score, méta-progression, rôle actif du joueur pendant les vagues.
+Session de test de Vespper dans les trois modes : la tension monte-t-elle au fil des vagues, et les retours visuels se lisent-ils bien ? Ensuite, plan de l'audit du 2026-12-02 : sons, tours qui grandissent, écran de fin et score, méta-progression, rôle actif du joueur pendant les vagues.
 
 ## Journal
 
+- 2026-12-02 — Retours visuels : flash des ennemis touchés, éclatement et « +or » à la mort, bord rouge et secousse quand on perd une vie, recul des tours au tir.
 - 2026-12-02 — Modes de difficulté (Normal, Difficile, Cauchemar) choisis au départ, courbe de PV sans paliers, script `tools/balance.sh`.
 - 2026-11-27 — Élites choisis : leur corruption au choix du joueur, stigmate si on les tue tous.
 - 2026-11-27 — Partie de 10 vagues, stigmates annoncés et marqués dans les prochaines vagues.

@@ -33,6 +33,13 @@ var _pending_cost: int = 0
 var _projectiles_root: Node
 var _cooldown: float = 0.0
 var _size: float = 32.0
+## Recul au tir : 1 juste après le coup, retombe à 0. `_aim` : direction du dernier tir.
+var _recoil: float = 0.0
+var _aim: Vector2 = Vector2.UP
+
+## Recul maximal de la tour au tir (px) et vitesse de retour.
+const RECOIL_DISTANCE := 4.0
+const RECOIL_RECOVERY := 9.0
 
 
 func setup(tower_data: TowerData, game_rules: GameRules, at_cell: Vector2i, cell_size: int, projectiles_root: Node) -> void:
@@ -46,6 +53,9 @@ func setup(tower_data: TowerData, game_rules: GameRules, at_cell: Vector2i, cell
 
 
 func _process(delta: float) -> void:
+	if _recoil > 0.0:
+		_recoil = maxf(_recoil - delta * RECOIL_RECOVERY, 0.0)
+		queue_redraw()
 	if not is_built():
 		return
 	_cooldown -= delta
@@ -55,6 +65,8 @@ func _process(delta: float) -> void:
 	if target == null:
 		return
 	_cooldown = 1.0 / fire_rate()
+	_aim = global_position.direction_to(target.global_position)
+	_recoil = 1.0
 	var projectile: Projectile = PROJECTILE_SCENE.instantiate()
 	projectile.setup(self, target)
 	_projectiles_root.add_child(projectile)
@@ -73,7 +85,10 @@ func _draw() -> void:
 			draw_rect(Rect2(-half - 2, -half - 2, _size + 4, _size + 4), Color.WHITE, false, 2.0)
 		return
 	draw_rect(Rect2(-half, -half, _size, _size), Color(0.2, 0.2, 0.25))
-	draw_rect(Rect2(-half + 4, -half + 4, _size - 8, _size - 8), col)
+	# Recul : le cœur de la tour part à l'opposé du tir et s'éclaircit un instant
+	var kick := -_aim * RECOIL_DISTANCE * _recoil * _recoil
+	draw_set_transform(kick)
+	draw_rect(Rect2(-half + 4, -half + 4, _size - 8, _size - 8), col.lightened(0.35 * _recoil))
 	# Les tours de base ont un symbole pour les distinguer (même couleur neutre)
 	if data.splash_radius > 0.0 and data.element == Element.Type.NONE:
 		draw_circle(Vector2.ZERO, 6.0, Color(0.25, 0.25, 0.3))
@@ -81,6 +96,7 @@ func _draw() -> void:
 		draw_line(Vector2(-6, -6), Vector2(2, 0), Color(0.4, 0.3, 0.8), 3.0)
 		draw_line(Vector2(2, 0), Vector2(-2, 2), Color(0.4, 0.3, 0.8), 3.0)
 		draw_line(Vector2(-2, 2), Vector2(6, 8), Color(0.4, 0.3, 0.8), 3.0)
+	draw_set_transform(Vector2.ZERO)
 	# Un point par niveau
 	for i in range(level):
 		draw_circle(Vector2(-half + 7 + i * 8, half - 6), 2.5, Color.WHITE)
@@ -93,6 +109,11 @@ func _draw() -> void:
 	if selected:
 		draw_rect(Rect2(-half - 2, -half - 2, _size + 4, _size + 4), Color.WHITE, false, 2.0)
 		draw_arc(Vector2.ZERO, attack_range(), 0, TAU, 64, Color(1, 1, 1, 0.35), 1.5)
+
+
+## Vrai juste après un tir, pendant le recul.
+func is_recoiling() -> bool:
+	return _recoil > 0.0
 
 
 func is_built() -> bool:
