@@ -51,13 +51,13 @@ Six **corruptions** (à la place des éléments d'Element TD, pour un ton grimda
 
 ![Roue des corruptions](img/corruptions.svg)
 
-La même roue est dans l'interface (panneau « Corruptions ») : un clic sur une corruption sombre dépense un stigmate pour la débloquer.
+Dans l'interface, les six cartes de corruption de la barre du bas sont rangées dans l'ordre du cycle (une flèche = « bat la suivante ») : un clic sur une carte verrouillée dépense un stigmate pour la débloquer.
 
 Chaque flèche se raconte : la foi exorcise la folie, le fou regarde l'abîme sans ciller, les eaux noires étouffent la braise, le bûcher réduit les os en poussière, l'os survit à la chair qui pourrit, la peste fait douter les fidèles. **L'Indicible**, hors de la roue, est la corruption ultime : les six à la fois.
 
 - Attaque forte (contre la corruption suivante) : dégâts × 2. Attaque faible (contre la corruption précédente) : × 0,5. Sinon × 1. Le Neutre n'a ni bonus ni malus.
 - Chaque vague a une corruption (la couleur des ennemis). Le poison suit aussi le multiplicateur.
-- **Stigmates** : 1 stigmate libre au départ (on choisit sa première corruption sur la roue). Ensuite, ils viennent des **élites** : avant chaque vague d'élites, on choisit leur corruption avec les pastilles de la ligne de la vague, dans la colonne « Prochaines vagues » (au hasard si on ne choisit pas). Tuer **tous** les élites de la vague donne un stigmate de cette corruption : elle est débloquée, ou, si on l'a déjà, ses tours gagnent +15 % de dégâts (cumulable). Si un élite atteint la sortie, le stigmate est perdu. C'est un pari : un élite de Cendre résiste à la Cendre (×0,5 de la corruption qu'il bat) et ne craint que celle qui le bat. Sur la partie de 10 vagues, il y a 3 vagues d'élites (5, 7, 9), donc 4 corruptions au plus. Une annonce s'affiche quand on gagne ou perd un stigmate, et la roue pulse tant que le stigmate libre n'est pas dépensé. (`GameRules.essence_every_waves` peut remettre un stigmate libre toutes les N vagues.)
+- **Stigmates** : 1 stigmate libre au départ (on choisit sa première corruption en cliquant sur sa carte, dans la barre du bas). Ensuite, ils viennent des **élites** : avant chaque vague d'élites, on choisit leur corruption avec les pastilles du cadre « Prochaine vague », dans la colonne de droite (au hasard si on ne choisit pas). Tuer **tous** les élites de la vague donne un stigmate de cette corruption : elle est débloquée, ou, si on l'a déjà, ses tours gagnent +15 % de dégâts (cumulable). Si un élite atteint la sortie, le stigmate est perdu. C'est un pari : un élite de Cendre résiste à la Cendre (×0,5 de la corruption qu'il bat) et ne craint que celle qui le bat. Sur la partie de 10 vagues, il y a 3 vagues d'élites (5, 7, 9), donc 4 corruptions au plus. Une annonce s'affiche quand on gagne ou perd un stigmate, et les cartes des corruptions verrouillées passent en violet tant que le stigmate n'est pas dépensé. (`GameRules.essence_every_waves` peut remettre un stigmate libre toutes les N vagues.)
 
 ## Armures (vagues neutres)
 
@@ -120,7 +120,7 @@ Le rôle vient de l'**archétype**, la corruption vient de la **vague**.
 
 Clavier + souris. Voir le tableau du `README.md`.
 
-Interface : en haut les ressources et la vague, à droite les 3 prochaines vagues et la roue, en bas la tour choisie, les boutons de construction et le détail de ce qu'on survole. La pause (P) et l'aide (H) laissent le temps de tout lire.
+Interface (maquette v2, `img/interface_v2.svg`) : en haut les ressources et le numéro de la vague ; à droite la frise des 10 vagues (élites, boss), la prochaine vague en clair et la fiche de la tour choisie ; en bas une carte par tour (icône, touche, prix ou cadenas), les corruptions dans l'ordre du cycle. Le détail ne s'affiche qu'au survol, dans une bulle. La pause (P) et l'aide (H) laissent le temps de tout lire.
 
 ## Direction artistique (prototype)
 

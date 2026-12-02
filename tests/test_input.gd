@@ -84,9 +84,25 @@ func _process(_delta: float) -> bool:
 		4:
 			_check(_main.towers().is_empty(), "V : tour vendue")
 			_check(_main.board.can_build(_cell), "case libérée")
-			_check(not _main.is_unlocked(3), "tour de Lumière bloquée au départ")
-			_check(_main.buy_element(Element.Type.FERVOR), "stigmate dépensé pour la Ferveur")
-			_check(_main.is_unlocked(3) and _main.essences == _main.rules.start_essences - 1, "tour de Lumière débloquée")
+			_check(not _main.is_unlocked(3), "tour de Ferveur bloquée au départ")
+			# Interface : la carte verrouillée se débloque d'un clic quand on a un stigmate
+			var fervor_card := _main.hud.card(3)
+			_check(fervor_card.state == TowerCard.State.UNLOCKABLE, "carte de Ferveur débloquable (1 stigmate)")
+			fervor_card.pressed.emit()
+			_check(_main.is_unlocked(3) and _main.essences == _main.rules.start_essences - 1, "clic sur la carte : Ferveur débloquée")
+			_check(_main.hud.card(4).state == TowerCard.State.LOCKED, "plus de stigmate : les autres corruptions restent verrouillées")
+			var gold_saved := _main.gold
+			_main.gold = 0
+			_main._refresh_hud()
+			_check(_main.hud.card(0).state == TowerCard.State.TOO_EXPENSIVE, "sans or : carte « trop chère »")
+			_main.gold = gold_saved
+			_main._refresh_hud()
+			_check(_main.hud.card(0).state == TowerCard.State.READY, "avec de l'or : carte disponible")
+			_main.hud.set_info("[b]Ruine[/b]")
+			_check(_main.hud.is_tooltip_visible(), "survol de la carte : bulle affichée")
+			_main.hud.set_info("")
+			_check(not _main.hud.is_tooltip_visible(), "rien sous la souris : pas de bulle")
+			_check(_main.hud._strip.waves.size() == _main.waves.size(), "frise : une case par vague")
 			# Un chantier vendu avant la fin est remboursé en entier
 			var gold := _main.gold
 			var site := _main.try_build(0, _cell)

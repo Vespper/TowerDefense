@@ -64,7 +64,7 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 
 ## Interface
 
-- `Hud` (`scenes/ui/hud.gd`) construit sa mise en page dans le code (`_build_layout`) : barre du haut (or, vies, stigmates, vague, Lancer / vitesse / Aide), colonne droite (prochaines vagues, roue), barre du bas (tour choisie, boutons de construction, infos au survol), message central et panneau d'aide (H).
+- `Hud` (`scenes/ui/hud.gd`, maquette `docs/design/img/interface_v2.svg`) construit sa mise en page dans le code (`_build_layout`) : barre du haut (or, vies, stigmates, mode, numéro de la vague, Lancer / vitesse / aide), colonne droite (frise des vagues `WaveStrip`, cadre « Prochaine vague » avec le choix des élites, fiche de la tour choisie), barre du bas (une `TowerCard` par tour : disponible, trop chère, verrouillée, débloquable), bulle de survol (carte de tour, ou tour / ruine / terre sous la souris), message central et panneau d'aide (H). Les icônes sont dessinées en code (`HudIcon`).
 - Tailles en constantes (`TOP_HEIGHT`, `SIDE_WIDTH`, `BOTTOM_HEIGHT`) ; `Hud.play_area()` donne la zone de jeu restante, et `Main` y cadre la caméra (`GameCamera.frame`).
 - `Main` pousse l'état (`set_gold`, `set_upcoming`, `set_info`…) ; le texte au survol vient de `Main._info_at(cell)` (tour, ruine ou terre).
 
@@ -77,7 +77,7 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 
 ## Corruptions et stigmates
 
-- `Main.elements` : corruptions débloquées ; `Main.buy_element()` dépense un stigmate. L'interface les montre sur une roue (`scenes/ui/element_wheel.gd`) : flèche = « bat », clic = débloquer. Une tour de corruption n'est disponible que si sa corruption est débloquée (`Main.is_unlocked()`).
+- `Main.elements` : corruptions débloquées ; `Main.buy_element()` dépense un stigmate. L'interface les montre dans la barre du bas : une carte par tour (`TowerCard`), les corruptions rangées dans l'ordre du cycle ; clic sur une carte verrouillée = débloquer. Une tour de corruption n'est disponible que si sa corruption est débloquée (`Main.is_unlocked()`).
 - Fin de vague : intérêts (`GameRules.interest`), bonus, et un stigmate si `GameRules.gives_essence(n)`.
 
 ## Tests

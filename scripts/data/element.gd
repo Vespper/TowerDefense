@@ -68,3 +68,11 @@ static func matchup(attack: Type, defense: Type) -> int:
 	if BEATS.get(defense, -1) == attack:
 		return -1
 	return 0
+
+
+## Corruption qui bat celle-ci (une tour de `element` lui fait moitié dégâts), ou NONE.
+static func beaten_by(element: Type) -> Type:
+	for k in BEATS:
+		if BEATS[k] == element:
+			return k
+	return Type.NONE
