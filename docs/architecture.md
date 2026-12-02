@@ -10,6 +10,7 @@ scenes/board/     terrain en grille et chemin fixe
 scenes/builder/   bâtisseur (personnage qui construit les tours)
 scenes/towers/    tour, projectile, effets (zone, éclair)
 scenes/enemies/   ennemi
+scenes/effects/   retours visuels de courte durée (éclatement à la mort, chiffres qui montent)
 scenes/ui/        HUD
 scripts/data/     Resources de données (GameRules, MapData, BuilderData, TowerData, TowerBranch, EnemyData, WaveData), Element et Armor
 data/             contenu de jeu en .tres : rules.tres, builder.tres, maps/, towers/, enemies/, waves/
@@ -29,7 +30,8 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 ├── WaveSpawner               fait apparaître les ennemis d'une WaveData
 ├── Builder (builder.tscn)    bâtisseur : déplacement au clavier, file de chantiers
 ├── Camera (game_camera.gd)   suit le bâtisseur, zoom molette, clic molette glissé, C pour recentrer
-└── Hud (hud.tscn)            interface ; renvoie les clics à Main par signaux
+├── Hud (hud.tscn)            interface ; renvoie les clics à Main par signaux
+└── Effects                   créé par Main : éclatements, « +or », « -vies », au-dessus du reste
 ```
 
 ## Principes
@@ -85,3 +87,4 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 - `tests/test_input.gd` : souris et clavier simulés (commander une tour, attendre le bâtisseur, améliorer avec chantier et choisir la branche B avec I, vendre, débloquer une corruption, bonus et malus des terres, démolir une ruine, déplacer le bâtisseur, lancer une vague en avance).
 - `tests/test_game.gd` : partie complète jouée par un joueur automatique (corruptions dans un ordre fixe, tours aux cases qui couvrent le plus de chemin) ; `-- passive` ne construit rien et doit perdre. La ligne « Résultat » sert de repère d'équilibrage.
 - `Main` expose `try_build`, `try_upgrade`, `sell`, `buy_element`, `start_next_wave` pour que les tests jouent sans souris.
+- **Retours visuels** (« juice ») : dessinés en code, sans assets. Flash blanc de l'ennemi touché (`Enemy.take_damage`, pas pour le poison), recul de la tour au tir (`Tower`), éclatement et « +or » à la mort, « -vies », bord rouge (`Hud.flash_damage`) et secousse (`GameCamera.shake`, via `offset` pour ne pas gêner le suivi) à la perte de vie. Point d'entrée côté partie : `Main._on_enemy_died` et `Main._feedback_life_lost`.

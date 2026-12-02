@@ -17,6 +17,12 @@ var following: bool = true
 
 var _dragging: bool = false
 var _last_target_pos: Vector2
+## Force de la secousse en cours (px), retombe à 0.
+var _shake: float = 0.0
+
+## Vitesse à laquelle la secousse s'éteint (px par seconde) et force maximale.
+const SHAKE_DECAY := 30.0
+const SHAKE_MAX := 12.0
 
 
 func _ready() -> void:
@@ -34,7 +40,17 @@ func set_bounds(rect: Rect2, margin_left: float, margin_top: float, margin_right
 	limit_bottom = int(rect.end.y + margin_bottom)
 
 
+## Secoue la vue (perte de vie). Les secousses rapprochées s'additionnent, jusqu'à SHAKE_MAX.
+func shake(strength: float) -> void:
+	_shake = minf(_shake + strength, SHAKE_MAX)
+
+
+func is_shaking() -> bool:
+	return _shake > 0.0
+
+
 func _process(delta: float) -> void:
+	_update_shake(delta / maxf(Engine.time_scale, 0.01))
 	if target == null:
 		return
 	if target.global_position.distance_to(_last_target_pos) > 0.5:
@@ -63,6 +79,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		global_position -= (event as InputEventMouseMotion).relative / zoom
 	elif event.is_action_pressed("center_camera"):
 		following = true
+
+
+## La secousse décale l'affichage (offset), pas la position : le suivi du bâtisseur n'est pas perturbé.
+## Temps réel : même durée à vitesse ×3. En pause, la secousse se fige.
+func _update_shake(real_delta: float) -> void:
+	if _shake <= 0.0:
+		return
+	if get_tree().paused:
+		return
+	_shake = maxf(_shake - SHAKE_DECAY * real_delta, 0.0)
+	offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake if _shake > 0.0 else Vector2.ZERO
 
 
 func set_zoom_level(level: float) -> void:

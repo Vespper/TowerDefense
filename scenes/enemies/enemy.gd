@@ -20,6 +20,11 @@ var _slow_time: float = 0.0
 var _poison_dps: float = 0.0
 var _poison_time: float = 0.0
 var _dead: bool = false
+## Temps restant du flash blanc après un coup reçu.
+var _flash_time: float = 0.0
+
+## Durée du flash blanc quand l'ennemi est touché.
+const FLASH_DURATION := 0.09
 
 
 func setup(enemy_data: EnemyData, wave_element: Element.Type, health_multiplier: float, board: Board,
@@ -38,6 +43,7 @@ func _process(delta: float) -> void:
 	if _dead:
 		return
 	_update_effects(delta)
+	_flash_time = maxf(_flash_time - delta, 0.0)
 	if _dead:
 		return
 	var step := data.speed * _slow_factor * delta
@@ -62,6 +68,8 @@ func _draw() -> void:
 	var col := Element.color(element)
 	if armor == Armor.Type.SPECTER:
 		col = Color(col, 0.45)
+	if _flash_time > 0.0:
+		col = col.lerp(Color(1, 1, 1, col.a), 0.75 * _flash_time / FLASH_DURATION)
 	if data.flying:
 		# Volant : ombre au sol et triangle (forme différente des ennemis au sol)
 		draw_circle(Vector2(0, data.radius * 0.9), data.radius * 0.6, Color(0, 0, 0, 0.35))
@@ -100,6 +108,11 @@ func _draw() -> void:
 	draw_rect(Rect2(top, Vector2(w * health / max_health, 3)), Color(0.95, 0.95, 0.95))
 
 
+## Vrai pendant le flash blanc d'un coup reçu.
+func is_flashing() -> bool:
+	return _flash_time > 0.0
+
+
 func is_alive() -> bool:
 	return not _dead
 
@@ -115,9 +128,12 @@ func remaining_distance() -> float:
 	return global_position.distance_to(_path[_index]) + _remaining_after[_index]
 
 
-func take_damage(amount: float) -> void:
+## `flash` : blanchit l'ennemi un instant (coups directs ; pas pour le poison, qui frappe à chaque image).
+func take_damage(amount: float, flash: bool = true) -> void:
 	if _dead:
 		return
+	if flash:
+		_flash_time = FLASH_DURATION
 	health -= amount
 	if health <= 0.0:
 		_dead = true
@@ -150,7 +166,7 @@ func _update_effects(delta: float) -> void:
 	if _poison_time > 0.0:
 		var tick := minf(delta, _poison_time)
 		_poison_time -= delta
-		take_damage(_poison_dps * tick)
+		take_damage(_poison_dps * tick, false)
 
 
 func heal(amount: float) -> void:

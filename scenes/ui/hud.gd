@@ -76,6 +76,8 @@ var _message_label: Label
 var _help_panel: PanelContainer
 var _mode_label: Label
 var _mode_panel: PanelContainer
+var _damage_flash: TextureRect
+var _damage_tween: Tween
 
 var _build_buttons: Array[Button] = []
 var _towers: Array[TowerData] = []
@@ -105,6 +107,25 @@ func _build_layout() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+
+	# Flash rouge sur le bord de la zone de jeu (vie perdue), sous les panneaux de l'interface
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.55, 1.0])
+	gradient.colors = PackedColorArray([Color(0.8, 0.05, 0.05, 0.0), Color(0.8, 0.05, 0.05, 0.55)])
+	var vignette := GradientTexture2D.new()
+	vignette.gradient = gradient
+	vignette.fill = GradientTexture2D.FILL_RADIAL
+	vignette.fill_from = Vector2(0.5, 0.5)
+	vignette.fill_to = Vector2(1.0, 0.5)
+	_damage_flash = TextureRect.new()
+	_damage_flash.texture = vignette
+	_damage_flash.stretch_mode = TextureRect.STRETCH_SCALE
+	_damage_flash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_damage_flash.position = play_area().position
+	_damage_flash.size = play_area().size
+	_damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage_flash.modulate.a = 0.0
+	root.add_child(_damage_flash)
 
 	# Barre du haut
 	var top := _panel(root, Rect2(0, 0, 1280, TOP_HEIGHT), COLOR_BG)
@@ -594,6 +615,19 @@ func announce(text: String, seconds: float = 5.0) -> void:
 	_announce_tween.tween_interval(seconds)
 	_announce_tween.tween_property(_announce_label, "modulate:a", 0.0, 1.0)
 	_announce_tween.tween_callback(func() -> void: _announce_label.visible = false)
+
+
+## Bord de la zone de jeu qui rougit un instant (vie perdue).
+func flash_damage() -> void:
+	_damage_flash.modulate.a = 1.0
+	if _damage_tween:
+		_damage_tween.kill()
+	_damage_tween = create_tween()
+	_damage_tween.tween_property(_damage_flash, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_OUT)
+
+
+func is_damage_flash_visible() -> bool:
+	return _damage_flash.modulate.a > 0.0
 
 
 func announcement() -> String:

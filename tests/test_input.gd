@@ -158,6 +158,7 @@ func _process(_delta: float) -> bool:
 				_step = 10
 		10:
 			_check(not _main.is_paused(), "P : reprise")
+			_check_feedback()
 			_key(KEY_H)
 			_step = 11
 		11:
@@ -166,6 +167,36 @@ func _process(_delta: float) -> bool:
 			_key(KEY_H)
 			return _finish()
 	return false
+
+
+## Retours visuels : flash du coup, éclatement et « +or » à la mort, bord rouge et secousse à la perte de vie.
+func _check_feedback() -> void:
+	var enemy: Enemy = null
+	for node in _main.enemies_root.get_children():
+		if node is Enemy and (node as Enemy).is_alive():
+			enemy = node
+			break
+	_check(enemy != null, "un ennemi en vie pour tester les retours visuels")
+	if enemy == null:
+		return
+	enemy.take_damage(0.001)
+	_check(enemy.is_flashing(), "ennemi touché : flash blanc")
+	var other: Enemy = null
+	for node in _main.enemies_root.get_children():
+		if node is Enemy and node != enemy and (node as Enemy).is_alive():
+			other = node
+	if other != null:
+		other.apply_poison(1.0, 1.0)
+		other._update_effects(0.1)
+		_check(not other.is_flashing(), "le poison ne fait pas flasher")
+	var effects_before := _main.effects_root.get_child_count()
+	enemy.take_damage(enemy.health + 1.0)
+	var kinds := _main.effects_root.get_children().map(func(n: Node) -> String: return n.get_script().get_global_name())
+	_check(_main.effects_root.get_child_count() >= effects_before + 2 and kinds.has("DeathBurst") and kinds.has("FloatingText"),
+			"ennemi tué : éclatement et « +or »")
+	_main._feedback_life_lost(Vector2.ZERO, 1)
+	_check(_main.hud.is_damage_flash_visible(), "vie perdue : bord rouge")
+	_check(_main.camera.is_shaking(), "vie perdue : secousse")
 
 
 func _finish() -> bool:

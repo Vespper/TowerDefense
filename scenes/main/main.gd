@@ -66,11 +66,16 @@ var _mouse_world: Vector2 = Vector2(-1000, -1000)
 @onready var hud: Hud = $Hud
 @onready var builder: Builder = $Builder
 @onready var camera: GameCamera = $Camera
+## Effets visuels de courte durée (éclatements, chiffres qui montent), dessinés au-dessus du reste.
+var effects_root: Node2D
 
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	effects_root = Node2D.new()
+	effects_root.name = "Effects"
+	add_child(effects_root)
 	gold = rules.start_gold
 	lives = rules.start_lives
 	essences = rules.start_essences
@@ -403,8 +408,34 @@ func _on_enemy_spawned(enemy: Enemy) -> void:
 
 
 func _on_enemy_died(enemy: Enemy) -> void:
-	gold += bounty_of(enemy)
+	var bounty := bounty_of(enemy)
+	gold += bounty
+	var burst := DeathBurst.new()
+	burst.color = Element.color(enemy.element)
+	burst.radius = enemy.data.radius
+	_add_effect(burst, enemy.global_position)
+	_float_text("+%d" % bounty, Hud.COLOR_GOLD, enemy.global_position + Vector2(0, -enemy.data.radius))
 	_on_enemy_removed(enemy)
+
+
+## Ajoute un effet visuel à la carte, au-dessus des ennemis et des projectiles.
+func _add_effect(effect: Node2D, at: Vector2) -> void:
+	effects_root.add_child(effect)
+	effect.global_position = at
+
+
+func _float_text(text: String, color: Color, at: Vector2) -> void:
+	var label := FloatingText.new()
+	label.text = text
+	label.color = color
+	_add_effect(label, at)
+
+
+## Vies perdues : chiffre rouge à la sortie, bord de l'écran rouge, secousse (plus forte pour un boss).
+func _feedback_life_lost(at: Vector2, amount: int) -> void:
+	_float_text("-%d" % amount, Hud.COLOR_LIVES, at)
+	hud.flash_damage()
+	camera.shake(4.0 + 2.0 * amount)
 
 
 ## Or gagné en tuant cet ennemi, selon le mode de difficulté.
@@ -418,6 +449,7 @@ func _on_enemy_reached_exit(enemy: Enemy) -> void:
 	if enemy.has_meta("elite"):
 		_elite_escaped[enemy.get_meta("wave")] = true
 	lives = maxi(lives - enemy.data.lives_cost, 0)
+	_feedback_life_lost(enemy.global_position, enemy.data.lives_cost)
 	if lives == 0 and state != State.LOST:
 		_end_game(false)
 		return
