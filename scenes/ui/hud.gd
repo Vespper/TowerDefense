@@ -15,6 +15,7 @@ signal speed_toggled
 signal element_requested(element: Element.Type)
 signal elite_chosen(wave_index: int, element: Element.Type)
 signal view_requested(world_position: Vector2)
+signal mode_chosen(index: int)
 
 ## Taille des zones (px, écran de 1280 × 720). La zone de jeu visible est le reste.
 const TOP_HEIGHT := 40.0
@@ -73,6 +74,8 @@ var _info_label: RichTextLabel
 var _message_panel: PanelContainer
 var _message_label: Label
 var _help_panel: PanelContainer
+var _mode_label: Label
+var _mode_panel: PanelContainer
 
 var _build_buttons: Array[Button] = []
 var _towers: Array[TowerData] = []
@@ -111,6 +114,7 @@ func _build_layout() -> void:
 	_gold_label = _label(top_row, "", 17, COLOR_GOLD)
 	_lives_label = _label(top_row, "", 17, COLOR_LIVES)
 	_stigma_label = _label(top_row, "", 17, COLOR_STIGMA)
+	_mode_label = _label(top_row, "", 14, COLOR_DIM)
 	_wave_label = _label(top_row, "", 15, COLOR_TEXT)
 	_wave_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_wave_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -233,6 +237,55 @@ func _build_layout() -> void:
 	_margin(_help_panel, help, 22, 16)
 	_help_panel.resized.connect(func() -> void:
 		_help_panel.position = area.get_center() - _help_panel.size / 2.0)
+
+
+## Fenêtre de choix du mode de difficulté, au début de la partie. `selected` : mode mis en avant.
+func show_mode_choice(modes: Array[DifficultyMode], selected: int) -> void:
+	hide_mode_choice()
+	var area := play_area()
+	_mode_panel = PanelContainer.new()
+	_mode_panel.add_theme_stylebox_override("panel", _style(Color(0.05, 0.05, 0.045, 0.97), COLOR_LINE.lightened(0.2), 8))
+	add_child(_mode_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_margin(_mode_panel, box, 26, 20)
+	var title := _label(box, "Choisis ta difficulté", 22, COLOR_TEXT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for i in modes.size():
+		var m := modes[i]
+		var b := _button(box, m.display_name, 18)
+		b.custom_minimum_size = Vector2(420, 40)
+		if i == selected:
+			b.add_theme_color_override("font_color", COLOR_GOLD)
+		b.pressed.connect(mode_chosen.emit.bind(i))
+		var details := "%s\n%d vies · %d or au départ · PV des ennemis × %s" % [
+			m.description, m.start_lives, m.start_gold, _decimal(m.health_multiplier)]
+		if not is_equal_approx(m.bounty_multiplier, 1.0):
+			details += " · or par ennemi × %s" % _decimal(m.bounty_multiplier)
+		var l := _label(box, details, 13, COLOR_DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(420, 0)
+	_mode_panel.resized.connect(func() -> void:
+		_mode_panel.position = area.get_center() - _mode_panel.size / 2.0)
+
+
+## Nombre à virgule à la française (1,05).
+static func _decimal(value: float) -> String:
+	return str(snappedf(value, 0.01)).replace(".", ",")
+
+
+func hide_mode_choice() -> void:
+	if _mode_panel != null:
+		_mode_panel.queue_free()
+		_mode_panel = null
+
+
+func is_mode_choice_visible() -> bool:
+	return _mode_panel != null
+
+
+func set_mode(display_name: String) -> void:
+	_mode_label.text = display_name
 
 
 func _style(bg: Color, border: Color, radius: int = 0) -> StyleBoxFlat:

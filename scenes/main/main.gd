@@ -13,6 +13,16 @@ const SPEEDS: Array[float] = [1.0, 2.0, 3.0]
 @export var rules: GameRules
 @export var tower_types: Array[TowerData] = []
 @export var waves: Array[WaveData] = []
+## Modes de difficulté proposés au début de la partie (le premier est le mode par défaut).
+@export var modes: Array[DifficultyMode] = []
+
+## Mode imposé sans afficher le choix (index dans `modes`, -1 = demander au joueur). Utilisé par les tests.
+static var preset_mode: int = -1
+## Dernier mode choisi, gardé quand on relance la partie (R).
+static var last_mode: int = 0
+
+## Mode de la partie en cours (null tant que le joueur n'a pas choisi).
+var mode: DifficultyMode
 
 var gold: int = 0
 var lives: int = 0
@@ -90,6 +100,31 @@ func _ready() -> void:
 	hud.view_requested.connect(func(world: Vector2) -> void:
 		camera.following = false
 		camera.global_position = world)
+	hud.mode_chosen.connect(choose_mode)
+	if modes.is_empty():
+		_refresh_hud()
+	elif preset_mode >= 0:
+		choose_mode(preset_mode)
+	else:
+		# Le temps est arrêté tant que le joueur n'a pas choisi son mode
+		get_tree().paused = true
+		hud.show_mode_choice(modes, last_mode)
+		_refresh_hud()
+
+
+## Applique le mode de difficulté `index` (vies, or de départ, PV des ennemis) et lance le temps.
+func choose_mode(index: int) -> void:
+	if modes.is_empty() or wave_index > 0:
+		return
+	index = clampi(index, 0, modes.size() - 1)
+	mode = modes[index]
+	last_mode = index
+	lives = mode.start_lives
+	gold = mode.start_gold
+	spawner.health_factor = mode.health_multiplier
+	hud.hide_mode_choice()
+	hud.set_mode(mode.display_name)
+	get_tree().paused = false
 	_refresh_hud()
 
 
@@ -153,10 +188,15 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Pause : le temps s'arrête (ennemis, tours, bâtisseur, compte à rebours), mais on peut lire,
 ## regarder la carte et donner des ordres, qui s'exécuteront à la reprise.
 func toggle_pause() -> void:
-	if is_finished():
+	if is_finished() or is_choosing_mode():
 		return
 	get_tree().paused = not get_tree().paused
 	hud.show_message("Pause\nP pour reprendre" if is_paused() else "")
+
+
+## Vrai tant que le joueur n'a pas choisi son mode de difficulté.
+func is_choosing_mode() -> bool:
+	return mode == null and not modes.is_empty()
 
 
 func is_paused() -> bool:
@@ -325,7 +365,7 @@ func sell(tower: Tower) -> void:
 
 ## Le joueur lance la prochaine vague en avance : il gagne de l'or pour le temps gagné.
 func start_next_wave() -> bool:
-	if not can_call_wave():
+	if not can_call_wave() or is_choosing_mode():
 		return false
 	gold += rules.early_call_bonus(next_wave_in)
 	_launch_wave()
@@ -363,8 +403,15 @@ func _on_enemy_spawned(enemy: Enemy) -> void:
 
 
 func _on_enemy_died(enemy: Enemy) -> void:
-	gold += enemy.data.bounty
+	gold += bounty_of(enemy)
 	_on_enemy_removed(enemy)
+
+
+## Or gagné en tuant cet ennemi, selon le mode de difficulté.
+func bounty_of(enemy: Enemy) -> int:
+	if mode == null:
+		return enemy.data.bounty
+	return maxi(1, roundi(enemy.data.bounty * mode.bounty_multiplier))
 
 
 func _on_enemy_reached_exit(enemy: Enemy) -> void:

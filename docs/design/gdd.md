@@ -112,7 +112,7 @@ Le rôle vient de l'**archétype**, la corruption vient de la **vague**.
 
 ## Économie
 
-- Départ : 80 or, 20 vies, 1 stigmate.
+- Départ : 1 stigmate ; or et vies selon le **mode de difficulté**, choisi au début de la partie (Normal : 80 or et 20 vies ; Difficile : 15 vies et ennemis un peu plus résistants ; Cauchemar : 10 vies et ennemis bien plus résistants). Voir `docs/wiki/difficulte.md`.
 - Or par ennemi tué (selon l'archétype), puis en fin de vague : **intérêts de 3 %** sur l'or gardé + bonus de 10 + 2 × numéro de la vague.
 - Les intérêts récompensent l'épargne : construire tôt ou garder de l'or est un vrai choix.
 

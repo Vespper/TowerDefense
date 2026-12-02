@@ -27,4 +27,4 @@
 ## Équilibrage
 
 - Les chiffres vivent dans `data/*.tres`, jamais en dur.
-- Après un changement, lancer `tools/test.sh` et recopier la ligne « Résultat » de `test_game.gd` dans la PR. Repère actuel : le joueur automatique gagne avec environ la moitié de ses vies (8 sur 20 avec les armures et les élites ; Vespper fait mieux que lui). S'il gagne sans perdre de vie, c'est trop facile ; s'il perd tôt, trop dur.
+- Après un changement, lancer `tools/balance.sh` (chaque mode, avec et sans « rush ») et recopier ses lignes « Résultat » dans la PR et dans `docs/wiki/difficulte.md`. Repères actuels du joueur automatique : Normal, victoire avec environ 14 vies sur 20 ; Difficile, victoire de justesse ; Cauchemar, défaite avant la fin (Vespper fait mieux que lui). « Rush » doit coûter cher : défaite en Normal. Si le joueur automatique gagne un mode sans perdre de vie, c'est trop facile.
