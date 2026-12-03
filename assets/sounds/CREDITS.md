@@ -4,9 +4,7 @@ Tous les sons viennent de packs de [Kenney](https://www.kenney.nl), sous licence
 
 | Dossier | Pack | Sons utilisés |
 |---|---|---|
-| `interface/` | Interface Sounds 1.0 | clics, choix d'une tour, erreur, pause, chantier commandé, amélioration, déblocage, début et fin de vague |
-| `impact/` | Impact Sounds | impacts des tirs (carreau, zone, rebonds, poison), mort d'un ennemi, fin de chantier, ruine démolie, vie perdue (cloche) |
-| `rpg/` | RPG Audio | or gagné, vente |
-| `jingles/` | Music Jingles | victoire (`jingles_HIT00`), défaite (`jingles_PIZZI03`) |
+| `impact/` | Impact Sounds | impacts des tirs, mort d'un ennemi, chantier commandé et terminé, ruine démolie, vie perdue et victoire (cloche), défaite (métal lourd) |
+| `rpg/` | RPG Audio | interface (tissu, cuir, loquet, livre), amélioration (lame), déblocage (livre), début et fin de vague (porte), or et vente (pièces) |
 
-Seuls les fichiers utilisés sont versionnés. La table des sons (variantes, bus, volume, délai minimal) est dans `scenes/audio/sfx.gd`.
+Direction sonore : des sons matériels joués un peu plus graves (`base` dans la table), pas de bips d'interface. Seuls les fichiers utilisés sont versionnés. La table des sons est dans `scenes/audio/sfx.gd`.
