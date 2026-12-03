@@ -11,11 +11,13 @@ scenes/builder/   bâtisseur (personnage qui construit les tours)
 scenes/towers/    tour, projectile, effets (zone, éclair)
 scenes/enemies/   ennemi
 scenes/effects/   retours visuels de courte durée (éclatement à la mort, chiffres qui montent)
+scenes/audio/     bruitages (Sfx : table des sons, bus, volume)
 scenes/ui/        HUD
 scripts/data/     Resources de données (GameRules, MapData, BuilderData, TowerData, TowerBranch, EnemyData, WaveData), Element et Armor
 data/             contenu de jeu en .tres : rules.tres, builder.tres, maps/, towers/, enemies/, waves/
 tests/            tests headless (tools/test.sh)
 tools/            scripts bash (check, test, run, screenshot)
+assets/sounds/    sons CC0 utilisés (Kenney), avec leurs licences et CREDITS.md
 ```
 
 ## Scène principale
@@ -31,7 +33,8 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 ├── Builder (builder.tscn)    bâtisseur : déplacement au clavier, file de chantiers
 ├── Camera (game_camera.gd)   fixe : cadre toute la carte dans la zone de jeu, secousse à la perte de vie
 ├── Hud (hud.tscn)            interface ; renvoie les clics à Main par signaux
-└── Effects                   créé par Main : éclatements, « +or », « -vies », au-dessus du reste
+├── Effects                   créé par Main : éclatements, « +or », « -vies », au-dessus du reste
+└── Sfx (sfx.gd)              créé par Main : bruitages (bus Sfx, Ui, Music), volume général
 ```
 
 ## Principes
@@ -87,3 +90,4 @@ Main (Node2D, main.gd)        or, vies, stigmates, corruptions débloquées, ét
 - `tests/test_game.gd` : partie complète jouée par un joueur automatique (corruptions dans un ordre fixe, tours aux cases qui couvrent le plus de chemin) ; `-- passive` ne construit rien et doit perdre. La ligne « Résultat » sert de repère d'équilibrage.
 - `Main` expose `try_build`, `try_upgrade`, `sell`, `buy_element`, `start_next_wave` pour que les tests jouent sans souris.
 - **Retours visuels** (« juice ») : dessinés en code, sans assets. Flash blanc de l'ennemi touché (`Enemy.take_damage`, pas pour le poison), recul de la tour au tir (`Tower`), éclatement et « +or » à la mort, « -vies », bord rouge (`Hud.flash_damage`) et secousse (`GameCamera.shake`, via `offset`) à la perte de vie. Point d'entrée côté partie : `Main._on_enemy_died` et `Main._feedback_life_lost`.
+- **Sons** : `Sfx.play(&"id")` depuis n'importe quel script (sans effet si aucun `Sfx` n'est dans l'arbre). La table `Sfx.SOUNDS` donne pour chaque id ses variantes, son bus, son volume, sa variation de hauteur et un délai minimal entre deux lectures ; 14 voix au plus. Tous les boutons cliquent tout seuls (`SceneTree.node_added`). Le volume général (bouton « Son » en haut) est gardé dans `user://settings.cfg`. En headless, les sons sont comptés (`Sfx.played`, pour les tests) mais pas joués.
