@@ -73,6 +73,7 @@ var effects_root: Node2D
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	add_child(Sfx.new())
 	effects_root = Node2D.new()
 	effects_root.name = "Effects"
 	add_child(effects_root)
@@ -96,6 +97,8 @@ func _ready() -> void:
 	hud.upgrade_requested.connect(func(branch_index: int) -> void: try_upgrade(_selected, branch_index))
 	hud.sell_requested.connect(func() -> void: sell(_selected))
 	hud.speed_toggled.connect(_toggle_speed)
+	hud.volume_toggled.connect(func() -> void: hud.set_volume(Sfx.instance().cycle_volume()))
+	hud.set_volume(Sfx.instance().volume())
 	hud.element_requested.connect(buy_element)
 	hud.elite_chosen.connect(choose_elite)
 	hud.set_tower_types(tower_types, rules.strong_multiplier, rules.weak_multiplier)
@@ -164,9 +167,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("start_wave"):
 		start_next_wave()
 	elif event.is_action_pressed("upgrade_tower"):
-		try_upgrade(_selected, 0)
+		_upgrade_or_error(0)
 	elif event.is_action_pressed("upgrade_tower_alt"):
-		try_upgrade(_selected, 1)
+		_upgrade_or_error(1)
 	elif event.is_action_pressed("sell_tower"):
 		sell(_selected)
 	elif event.is_action_pressed("toggle_speed"):
@@ -177,11 +180,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var cell := board.world_to_cell(_mouse_world)
 		if _ruins_by_cell.has(cell):
-			toggle_demolition(_ruins_by_cell[cell])
+			if toggle_demolition(_ruins_by_cell[cell]):
+				Sfx.play(&"build_order")
+			else:
+				Sfx.play(&"ui_error")
 		elif _build_index >= 0:
-			try_build(_build_index, cell)
+			if try_build(_build_index, cell) == null and board.is_inside(cell):
+				Sfx.play(&"ui_error")
 		else:
 			_select_tower(_towers_by_cell.get(cell))
+
+
+## Amélioration demandée au clavier : son d'erreur si elle est impossible (pas d'or, niveau max).
+func _upgrade_or_error(branch_index: int) -> void:
+	if _selected != null and not try_upgrade(_selected, branch_index):
+		Sfx.play(&"ui_error")
 
 
 ## Pause : le temps s'arrête (ennemis, tours, bâtisseur, compte à rebours), mais on peut lire,
@@ -190,6 +203,7 @@ func toggle_pause() -> void:
 	if is_finished() or is_choosing_mode():
 		return
 	get_tree().paused = not get_tree().paused
+	Sfx.play(&"ui_toggle")
 	hud.show_message("Pause\nP pour reprendre" if is_paused() else "")
 
 
@@ -210,6 +224,7 @@ func is_finished() -> bool:
 func select_build(index: int) -> void:
 	_build_index = index if index != _build_index else -1
 	if _build_index >= 0:
+		Sfx.play(&"ui_select")
 		_select_tower(null)
 	hud.set_build_selection(_build_index)
 	_update_ghost()
@@ -253,6 +268,7 @@ func _grant_elite_stigma(element: Element.Type) -> void:
 	var name := Element.display_name(element)
 	if not has_element(element):
 		elements[element] = true
+		Sfx.play(&"unlock")
 		hud.announce("Stigmate de %s : corruption débloquée !" % name)
 	else:
 		element_boosts[element] = element_boosts.get(element, 0) + 1
@@ -267,6 +283,7 @@ func buy_element(element: Element.Type) -> bool:
 		return false
 	essences -= 1
 	elements[element] = true
+	Sfx.play(&"unlock")
 	_refresh_hud()
 	return true
 
@@ -285,6 +302,7 @@ func try_build(index: int, cell: Vector2i) -> Tower:
 	_towers_by_cell[cell] = tower
 	board.set_occupied(cell, true)
 	tower.built.connect(func(_t: Tower) -> void: _refresh_hud())
+	Sfx.play(&"build_order")
 	builder.order(tower)
 	_refresh_hud()
 	_update_ghost()
@@ -299,6 +317,7 @@ func try_upgrade(tower: Tower, branch_index: int = 0) -> bool:
 	gold -= tower.upgrade_cost()
 	tower.upgrade(branch_index)
 	builder.order(tower)
+	Sfx.play(&"upgrade_order")
 	_refresh_hud()
 	return true
 
@@ -354,6 +373,7 @@ func sell(tower: Tower) -> void:
 	if tower == null or is_finished():
 		return
 	gold += tower.sell_value()
+	Sfx.play(&"sell")
 	_towers_by_cell.erase(tower.cell)
 	board.set_occupied(tower.cell, false)
 	if tower == _selected:
@@ -382,6 +402,7 @@ func _launch_wave() -> void:
 	if has_elites(wave_index) and not elite_choices.has(wave_index):
 		elite_choices[wave_index] = Element.ALL[randi() % Element.ALL.size()]
 	spawner.start(waves[wave_index], elite_choices.get(wave_index, Element.Type.NONE))
+	Sfx.play(&"wave_start")
 	wave_index += 1
 	_refresh_hud()
 
@@ -427,6 +448,7 @@ func _float_text(text: String, color: Color, at: Vector2) -> void:
 
 ## Vies perdues : chiffre rouge à la sortie, bord de l'écran rouge, secousse (plus forte pour un boss).
 func _feedback_life_lost(at: Vector2, amount: int) -> void:
+	Sfx.play(&"life_lost")
 	_float_text("-%d" % amount, Hud.COLOR_LIVES, at)
 	hud.flash_damage()
 	camera.shake(4.0 + 2.0 * amount)
@@ -472,6 +494,7 @@ func _check_wave_cleared(w: int) -> void:
 	_alive_by_wave.erase(w)
 	_spawn_done.erase(w)
 	waves_cleared += 1
+	Sfx.play(&"wave_cleared")
 	var number := w + 1
 	# Intérêts sur l'or gardé, puis bonus de fin de vague
 	gold += rules.interest(gold) + rules.wave_bonus(number)

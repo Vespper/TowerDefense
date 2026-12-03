@@ -35,11 +35,13 @@ Mise à jour à chaque fin de session (skill `fin-de-session`). Garder ce fichie
 - [x] Session de test de Vespper : carte trop grande, ruines inutiles, interface peu lisible, partie un peu longue
 - [x] Carte « Fosse » 25 × 13 entièrement visible (caméra fixe, plus de minicarte), ruines sur les cases clés, attente entre les vagues à 20 s
 - [x] Interface v2 (maquette validée) : frise des vagues, cartes des tours, plus de roue, détail au survol
+- [x] Sons, partie 1 : lecteur de sons (bus, variantes, limite de voix), clics, chantiers, vente, déblocage, vagues, vie perdue, volume
+- [ ] Sons, partie 2 : tirs, impacts, morts, or, jingles de victoire et de défaite (packs Impact Sounds, RPG Audio, Music Jingles)
 - [ ] Équilibrage après la session de test
 
 ## Prochaine étape
 
-Session de test de Vespper sur la carte Fosse et la nouvelle interface (lisibilité, durée, difficulté). Ensuite, plan de l'audit du 2026-12-02 : sons, tours qui grandissent, écran de fin et score, méta-progression, rôle actif du joueur pendant les vagues.
+Sons, partie 2 (dès que les packs sont sur le disque). Session de test de Vespper sur la carte Fosse et la nouvelle interface (lisibilité, durée, difficulté). Ensuite, plan de l'audit du 2026-12-02 : tours qui grandissent, écran de fin et score, méta-progression, rôle actif du joueur pendant les vagues.
 
 ## Journal
 

@@ -13,6 +13,7 @@ signal start_wave_requested
 signal upgrade_requested(branch_index: int)
 signal sell_requested
 signal speed_toggled
+signal volume_toggled
 signal element_requested(element: Element.Type)
 signal elite_chosen(wave_index: int, element: Element.Type)
 signal mode_chosen(index: int)
@@ -86,6 +87,7 @@ var _mode_label: Label
 var _wave_label: Label
 var _start_button: Button
 var _speed_button: Button
+var _volume_button: Button
 var _strip: WaveStrip
 var _next_title: Label
 var _next_box: VBoxContainer
@@ -221,6 +223,9 @@ func _build_top_bar(root: Control) -> void:
 	_start_button.pressed.connect(start_wave_requested.emit)
 	_speed_button = _button(right, "", 14)
 	_speed_button.pressed.connect(speed_toggled.emit)
+	_volume_button = _button(right, "", 14)
+	_volume_button.tooltip_text = "Volume (clic : 100 %, 60 %, 30 %, muet)"
+	_volume_button.pressed.connect(volume_toggled.emit)
 	var help_button := _button(right, "?  H", 14)
 	help_button.pressed.connect(toggle_help)
 
@@ -713,6 +718,11 @@ func _add_elite_choice(parent: Control, w: Dictionary) -> void:
 			line.add_child(b)
 	var hint := "Tous tués : stigmate de %s" % Element.display_name(chosen) if chosen != Element.Type.NONE else "Choisis leur corruption (sinon hasard)"
 	_label(parent, hint, 11, Element.color(chosen) if chosen != Element.Type.NONE else COLOR_DIM)
+
+
+## Affiche le volume général (0 à 1).
+func set_volume(value: float) -> void:
+	_volume_button.text = "Son %d %%" % roundi(value * 100.0) if value > 0.0 else "Muet"
 
 
 func set_speed(multiplier: float) -> void:

@@ -26,5 +26,6 @@ Les ennemis suivent un chemin fixe ; on pose des tours de base (Arbalète, Tréb
 | F | Vitesse x1, x2, x3 |
 | P (ou Pause) | Pause : le temps s'arrête, on peut lire et donner des ordres |
 | H | Afficher / cacher l'aide (commandes et rappels) |
+| Bouton « Son » (en haut) | Volume : 100 %, 60 %, 30 %, muet (gardé d'une partie à l'autre) |
 | Survol | Le détail d'une carte de tour, d'une tour posée, d'une ruine ou d'une terre s'affiche dans une bulle |
 | R | Rejouer après la fin |

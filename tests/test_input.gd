@@ -54,9 +54,18 @@ func _process(_delta: float) -> bool:
 			_check(_main.gold == _main.mode.start_gold - _main.tower_types[0].cost, "coût de l'Arbalète dépensé")
 			var site: Tower = _main.towers()[0]
 			_check(not site.is_built(), "la tour n'est pas construite tout de suite")
+			_check(Sfx.instance() != null, "bruitages actifs")
+			_check(_played(&"ui_select") == 1 and _played(&"build_order") == 1, "sons : choix de la tour, puis chantier commandé")
 			_check(not site.can_upgrade(), "pas d'amélioration pendant le chantier")
 			_click(_main.board.cell_to_world(_cell))
 			_check(_main.towers().size() == 1, "pas de second chantier sur la même case")
+			_check(_played(&"ui_error") == 1, "son d'erreur sur une case occupée")
+			var sfx := Sfx.instance()
+			var volume := sfx.volume()
+			for i in Sfx.VOLUME_STEPS.size():
+				sfx.cycle_volume()
+				_check(AudioServer.is_bus_mute(0) == (sfx.volume() == 0.0), "volume %d %% : Master muet seulement à 0" % roundi(sfx.volume() * 100))
+			_check(sfx.volume() == volume, "volume : retour au palier de départ après un tour complet")
 			_key(KEY_ESCAPE)
 			_step = 2
 		2:
@@ -83,6 +92,7 @@ func _process(_delta: float) -> bool:
 				_step = 4
 		4:
 			_check(_main.towers().is_empty(), "V : tour vendue")
+			_check(_played(&"sell") == 1, "son de vente")
 			_check(_main.board.can_build(_cell), "case libérée")
 			_check(not _main.is_unlocked(3), "tour de Ferveur bloquée au départ")
 			# Interface : la carte verrouillée se débloque d'un clic quand on a un stigmate
@@ -90,6 +100,7 @@ func _process(_delta: float) -> bool:
 			_check(fervor_card.state == TowerCard.State.UNLOCKABLE, "carte de Ferveur débloquable (1 stigmate)")
 			fervor_card.pressed.emit()
 			_check(_main.is_unlocked(3) and _main.essences == _main.rules.start_essences - 1, "clic sur la carte : Ferveur débloquée")
+			_check(_played(&"unlock") == 1 and _played(&"ui_click") >= 1, "sons : clic sur la carte et déblocage")
 			_check(_main.hud.card(4).state == TowerCard.State.LOCKED, "plus de stigmate : les autres corruptions restent verrouillées")
 			var gold_saved := _main.gold
 			_main.gold = 0
@@ -122,6 +133,7 @@ func _process(_delta: float) -> bool:
 				_step = 6
 		6:
 			_check(_main.wave_index == 1 and _main.spawner.is_spawning(), "Espace : vague lancée en avance")
+			_check(_played(&"wave_start") == 1, "son de début de vague")
 			_check(_bonus_expected > 0 and _main.gold == _gold_before_call + _bonus_expected, "bonus d'or pour l'avance (+%d)" % _bonus_expected)
 			# Terres corrompues : la Ferveur (débloquée plus haut) sur une terre de Ferveur, puis de Cendre (opposée)
 			_main.gold += 500
@@ -250,6 +262,11 @@ func _click(world: Vector2) -> void:
 		e.position = pos
 		e.pressed = pressed
 		root.push_input(e)
+
+
+## Nombre de fois où le son `id` a été joué depuis le début de la partie.
+func _played(id: StringName) -> int:
+	return Sfx.instance().played.get(id, 0) if Sfx.instance() != null else 0
 
 
 func _check(ok: bool, label: String) -> void:
