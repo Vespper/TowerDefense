@@ -55,6 +55,11 @@ func _process(_delta: float) -> bool:
 			var site: Tower = _main.towers()[0]
 			_check(not site.is_built(), "la tour n'est pas construite tout de suite")
 			_check(Sfx.instance() != null, "bruitages actifs")
+			var missing: Array = []
+			for id in Sfx.SOUNDS:
+				if Sfx.instance()._streams[id].size() != Sfx.SOUNDS[id].files.size():
+					missing.append(id)
+			_check(missing.is_empty(), "tous les fichiers de la table des sons se chargent %s" % str(missing))
 			_check(_played(&"ui_select") == 1 and _played(&"build_order") == 1, "sons : choix de la tour, puis chantier commandé")
 			_check(not site.can_upgrade(), "pas d'amélioration pendant le chantier")
 			_click(_main.board.cell_to_world(_cell))
@@ -74,6 +79,7 @@ func _process(_delta: float) -> bool:
 			if site.is_built():
 				_check(_main.builder.global_position.distance_to(site.global_position) <= _main.builder.data.build_reach + 1.0, "le bâtisseur est allé à la case")
 				_check(_main.builder.pending_orders() == 0, "file de chantiers vide")
+				_check(_played(&"built") >= 1, "son de fin de chantier")
 				_click(_main.board.cell_to_world(_cell))
 				_key(KEY_I)
 				_step = 3
@@ -217,8 +223,10 @@ func _check_feedback() -> void:
 		other.apply_poison(1.0, 1.0)
 		other._update_effects(0.1)
 		_check(not other.is_flashing(), "le poison ne fait pas flasher")
+	var deaths_before := _played(&"enemy_death")
 	var effects_before := _main.effects_root.get_child_count()
 	enemy.take_damage(enemy.health + 1.0)
+	_check(_played(&"enemy_death") == deaths_before + 1, "ennemi tué : son de mort")
 	var kinds := _main.effects_root.get_children().map(func(n: Node) -> String: return n.get_script().get_global_name())
 	_check(_main.effects_root.get_child_count() >= effects_before + 2 and kinds.has("DeathBurst") and kinds.has("FloatingText"),
 			"ennemi tué : éclatement et « +or »")
