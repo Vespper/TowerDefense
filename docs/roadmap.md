@@ -39,12 +39,13 @@ Mise à jour à chaque fin de session (skill `fin-de-session`). Garder ce fichie
 - [x] Sons, partie 2 : impacts selon l'attaque, morts, or, fin de chantier, ruine démolie, cloche à la vie perdue, jingles de victoire et de défaite
 - [x] Sons plus sombres (sons matériels, graves), plus de son d'impact sur les tirs
 - [x] Tours qui grandissent : créneaux au niveau 2, couleur et cadre au niveau 3, emblème de la branche, « pop » en fin de chantier
+- [x] Écran de fin : bilan, tour la plus meurtrière, score et record par mode, reliques (monnaie de méta) sauvegardées
 - [ ] Musique d'ambiance (plus tard)
 - [ ] Équilibrage après la session de test
 
 ## Prochaine étape
 
-Session de test de Vespper sur la carte Fosse et la nouvelle interface (lisibilité, durée, difficulté). Ensuite, plan de l'audit du 2026-12-02 : écran de fin et score, méta-progression, rôle actif du joueur pendant les vagues.
+Session de test de Vespper sur la carte Fosse et la nouvelle interface (lisibilité, durée, difficulté). Ensuite, plan de l'audit du 2026-12-02 : première fusion débloquée par un défi et talents (dépensent les reliques), rôle actif du joueur pendant les vagues.
 
 ## Journal
 

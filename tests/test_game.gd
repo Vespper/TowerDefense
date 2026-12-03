@@ -6,6 +6,7 @@ extends SceneTree
 ## « rush » pour lancer chaque vague dès que possible (bonus d'avance, vagues qui se chevauchent),
 ## « mode=1 » pour jouer le mode Difficile (2 : Cauchemar ; 0, par défaut : Normal),
 ## « shot=60 » pour enregistrer une capture d'écran à 60 s de jeu (tools/screenshot.sh, pas en headless),
+## « shot=end » pour capturer l'écran de fin de partie,
 ## « select » pour choisir une tour juste avant la capture (fiche « Tour choisie » visible).
 
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
@@ -36,6 +37,9 @@ var _ready_done: bool = false
 var _rush: bool = false
 ## Choisir une tour juste avant la capture d'écran.
 var _select_for_shot: bool = false
+## Capture de l'écran de fin (« shot=end ») : images restantes à attendre une fois la partie finie.
+var _shot_end: bool = false
+var _end_frames: int = 20
 ## Mode de difficulté joué (index dans Main.modes) : « mode=1 » pour Difficile, « mode=2 » pour Cauchemar.
 var _mode: int = 0
 
@@ -45,7 +49,10 @@ func _initialize() -> void:
 		if arg == "passive":
 			_passive = true
 		elif arg.begins_with("shot="):
-			_shot_at = float(arg.trim_prefix("shot="))
+			if arg == "shot=end":
+				_shot_end = true
+			else:
+				_shot_at = float(arg.trim_prefix("shot="))
 		elif arg == "rush":
 			_rush = true
 		elif arg.begins_with("out="):
@@ -54,6 +61,9 @@ func _initialize() -> void:
 			_mode = int(arg.trim_prefix("mode="))
 		elif arg == "select":
 			_select_for_shot = true
+	# Profil de test : ne pas toucher aux reliques et records du joueur
+	Profile.path = "user://test_profile_game.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.path))
 	# Mode imposé : pas de fenêtre de choix
 	Main.preset_mode = _mode
 	_main = MAIN_SCENE.instantiate()
@@ -77,6 +87,12 @@ func _process(delta: float) -> bool:
 		print("Résultat : capture %s (%s)" % [_shot_path, error_string(err)])
 		_report()
 		return true
+	if _shot_end and _main.is_finished():
+		_end_frames -= 1
+		if _end_frames > 0:
+			return false
+		var err := root.get_texture().get_image().save_png(_shot_path)
+		print("Résultat : capture %s (%s)" % [_shot_path, error_string(err)])
 	if _main.is_finished() or _elapsed > MAX_SECONDS:
 		_report()
 		return true
@@ -175,6 +191,9 @@ func _report() -> void:
 	var levels := 0
 	for t in _main.towers():
 		levels += t.level
+	if _main.result != null:
+		var r := _main.result
+		print("  score %d, %d reliques, tour la plus meurtrière : %s" % [r.score(), r.relics(), str(r.best_tower)])
 	if Sfx.instance() != null:
 		print("  sons joués : %s" % str(Sfx.instance().played))
 	print("Résultat : %s (%s) après %.0f s — %d vagues vaincues sur %d, vies %d/%d, or %d, %d tours (niveaux cumulés %d), %d corruptions" % [

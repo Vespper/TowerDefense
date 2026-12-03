@@ -20,6 +20,9 @@ var corruption_boost: float = 1.0
 var branch: int = -1
 ## Or dépensé sur cette tour (pose + améliorations), pour la revente.
 var total_spent: int = 0
+## Dégâts réellement infligés (poison compris) et ennemis achevés, pour le bilan de fin de partie.
+var damage_dealt: float = 0.0
+var kills: int = 0
 var selected: bool = false:
 	set(value):
 		selected = value

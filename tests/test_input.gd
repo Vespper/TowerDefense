@@ -6,6 +6,8 @@ extends SceneTree
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
 const MAX_FRAMES := 3000
 
+const TEST_PROFILE := "user://test_profile.cfg"
+
 var _main: Main
 var _frame: int = 0
 var _step: int = 0
@@ -23,6 +25,9 @@ var _paused_frames: int = 0
 
 
 func _initialize() -> void:
+	# Profil de test : ne pas toucher aux reliques et records du joueur
+	Profile.path = TEST_PROFILE
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PROFILE))
 	_main = MAIN_SCENE.instantiate()
 	root.add_child(_main)
 
@@ -203,6 +208,7 @@ func _process(_delta: float) -> bool:
 			_check(_main.hud.is_help_visible(), "H : aide affichée")
 			_check(_main.hud.play_area().size.x > 900, "la zone de jeu garde l'essentiel de l'écran")
 			_key(KEY_H)
+			_check_end_screen()
 			return _finish()
 	return false
 
@@ -227,9 +233,21 @@ func _check_feedback() -> void:
 		other.apply_poison(1.0, 1.0)
 		other._update_effects(0.1)
 		_check(not other.is_flashing(), "le poison ne fait pas flasher")
+	# Bilan : la tour qui frappe compte ses dégâts et ses victimes
+	var shooter: Tower = _main.towers()[0] if not _main.towers().is_empty() else null
+	if shooter != null:
+		var hp := enemy.health
+		enemy.take_damage(1.0, true, shooter)
+		_check(is_equal_approx(shooter.damage_dealt, minf(1.0, hp)), "la tour compte les dégâts infligés")
 	var deaths_before := _played(&"enemy_death")
 	var effects_before := _main.effects_root.get_child_count()
-	enemy.take_damage(enemy.health + 1.0)
+	var kills_before := _main.kills
+	var dealt_before: float = shooter.damage_dealt if shooter != null else 0.0
+	var hp_left := enemy.health
+	enemy.take_damage(enemy.health + 1.0, true, shooter)
+	_check(_main.kills == kills_before + 1, "ennemi tué compté pour le bilan")
+	if shooter != null:
+		_check(shooter.kills == 1 and is_equal_approx(shooter.damage_dealt, dealt_before + hp_left), "la tour compte sa victime, sans dégâts en trop")
 	_check(_played(&"enemy_death") == deaths_before + 1, "ennemi tué : son de mort")
 	var kinds := _main.effects_root.get_children().map(func(n: Node) -> String: return n.get_script().get_global_name())
 	_check(_main.effects_root.get_child_count() >= effects_before + 2 and kinds.has("DeathBurst") and kinds.has("FloatingText"),
@@ -286,3 +304,36 @@ func _check(ok: bool, label: String) -> void:
 	if not ok:
 		_failures += 1
 		printerr("ERROR: échec : %s" % label)
+
+
+## Fin de partie : bilan, score, reliques sauvegardées dans le profil (de test), record.
+func _check_end_screen() -> void:
+	var waves := _main.waves_cleared
+	_main._end_game(false)
+	var r := _main.result
+	_check(r != null and not r.won and r.mode_name == _main.mode.display_name, "fin de partie : bilan rempli")
+	_check(_main.hud.is_end_screen_visible(), "écran de fin affiché")
+	_check(r.relics() == roundi(waves * GameResult.RELICS_PER_WAVE * _main.mode.reward_multiplier), "défaite : une relique par vague vaincue, × le mode")
+	_check(r.kills == _main.kills and r.kills >= 1, "bilan : ennemis tués")
+	_check(not r.best_tower.is_empty() and r.best_tower.damage > 0.0, "bilan : tour la plus meurtrière trouvée")
+	var p := Profile.load_profile()
+	_check(p.games == 1 and p.relics == r.relics() and p.relics == r.relics_total, "profil : partie et reliques enregistrées")
+	_check(p.best_score(r.mode_name) == r.score() and r.is_new_record() == (r.score() > 0), "profil : record enregistré")
+	_check(_main.hud.end_screen_texts()[0] == _main.hud._thousands(r.score()), "écran de fin : score affiché")
+	# Une deuxième partie identique n'est pas un nouveau record
+	var again := GameResult.new()
+	again.mode_name = r.mode_name
+	again.waves_cleared = r.waves_cleared
+	again.kills = r.kills
+	again.reward_multiplier = r.reward_multiplier
+	p.record(again)
+	_check(not again.is_new_record() and Profile.load_profile().games == 2, "même score : pas de nouveau record")
+	# Victoire : bonus de victoire et de vies
+	var win := GameResult.new()
+	win.won = true
+	win.waves_cleared = 10
+	win.lives = 15
+	win.start_lives = 20
+	_check(win.relics() == 10 + GameResult.RELICS_VICTORY + 3, "victoire avec 15/20 vies : 18 reliques en Normal")
+	_check(_main.hud._thousands(1234567) == "1 234 567" and _main.hud._duration(345.0) == "5 min 45 s", "format des nombres et des durées")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PROFILE))

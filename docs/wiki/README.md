@@ -8,6 +8,7 @@ Catalogue de tout ce qui existe dans le jeu, avec ses chiffres. La source de vé
 | [tours.md](tours.md) | Tours de base et de corruptions, stats, améliorations | `data/towers/` |
 | [ennemis.md](ennemis.md) | Archétypes d'ennemis | `data/enemies/` |
 | [vagues.md](vagues.md) | Les 20 vagues (10 jouées pour l'instant) | `data/waves/` |
+| [progression.md](progression.md) | Écran de fin, score, records, reliques (monnaie de méta) | `scripts/meta/` |
 | [cartes.md](cartes.md) | Cartes, chemins, terres corrompues, ruines | `data/maps/` |
 | [batisseur.md](batisseur.md) | Le bâtisseur | `data/builder.tres` |
 | [difficulte.md](difficulte.md) | Modes de difficulté (Normal, Difficile, Cauchemar) | `data/difficulty/` |

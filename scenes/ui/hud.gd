@@ -17,6 +17,7 @@ signal volume_toggled
 signal element_requested(element: Element.Type)
 signal elite_chosen(wave_index: int, element: Element.Type)
 signal mode_chosen(index: int)
+signal restart_requested
 
 ## Taille des zones (px, écran de 1280 × 720). La zone de jeu visible est le reste.
 const TOP_HEIGHT := 44.0
@@ -128,6 +129,9 @@ var _announce_label: Label
 var _announce_tween: Tween
 var _help_panel: PanelContainer
 var _mode_panel: PanelContainer
+var _end_panel: PanelContainer
+var _score_label: Label
+var _relics_label: Label
 var _damage_flash: TextureRect
 var _damage_tween: Tween
 
@@ -375,7 +379,7 @@ func _build_overlays(root: Control) -> void:
 # --- Choix du mode de difficulté ---------------------------------------------------------------
 
 ## Fenêtre de choix du mode de difficulté, au début de la partie. `selected` : mode mis en avant.
-func show_mode_choice(modes: Array[DifficultyMode], selected: int) -> void:
+func show_mode_choice(modes: Array[DifficultyMode], selected: int, profile: Profile = null) -> void:
 	hide_mode_choice()
 	var area := play_area()
 	_mode_panel = PanelContainer.new()
@@ -386,6 +390,9 @@ func show_mode_choice(modes: Array[DifficultyMode], selected: int) -> void:
 	_margin(_mode_panel, box, 26, 20)
 	var title := _label(box, "Choisis ta difficulté", 22, COLOR_TEXT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if profile != null and profile.games > 0:
+		var meta := _label(box, "%d reliques · %d parties, %d victoires" % [profile.relics, profile.games, profile.wins], 13, COLOR_DIM)
+		meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for i in modes.size():
 		var m := modes[i]
 		var b := _button(box, m.display_name, 18)
@@ -397,6 +404,10 @@ func show_mode_choice(modes: Array[DifficultyMode], selected: int) -> void:
 			m.description, m.start_lives, m.start_gold, _decimal(m.health_multiplier)]
 		if not is_equal_approx(m.bounty_multiplier, 1.0):
 			details += " · or par ennemi × %s" % _decimal(m.bounty_multiplier)
+		if not is_equal_approx(m.reward_multiplier, 1.0):
+			details += " · score et reliques × %s" % _decimal(m.reward_multiplier)
+		if profile != null and profile.best_score(m.display_name) > 0:
+			details += "\nRecord : %s" % _thousands(profile.best_score(m.display_name))
 		var l := _label(box, details, 13, COLOR_DIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(420, 0)
@@ -412,6 +423,107 @@ func hide_mode_choice() -> void:
 
 func is_mode_choice_visible() -> bool:
 	return _mode_panel != null
+
+
+## Écran de fin de partie : bilan, score (record) et reliques gagnées.
+func show_end_screen(result: GameResult) -> void:
+	hide_end_screen()
+	show_message("")
+	var area := play_area()
+	_end_panel = PanelContainer.new()
+	var accent := COLOR_GOLD if result.won else COLOR_LIVES
+	_end_panel.add_theme_stylebox_override("panel", _style(Color(0.05, 0.05, 0.045, 0.97), accent.darkened(0.35), 8))
+	add_child(_end_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_margin(_end_panel, box, 30, 22)
+	var title := _label(box, "Victoire" if result.won else "Défaite", 30, accent)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var sub := _label(box, "%s · %s" % [result.mode_name, _duration(result.game_time)], 14, COLOR_DIM)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 4)
+	box.add_child(grid)
+	_end_row(grid, "Vagues vaincues", "%d / %d" % [result.waves_cleared, result.waves_total])
+	_end_row(grid, "Vies gardées", "%d / %d" % [result.lives, result.start_lives])
+	_end_row(grid, "Ennemis tués", _thousands(result.kills))
+	_end_row(grid, "Or gagné", _thousands(result.gold_earned))
+	if not result.best_tower.is_empty():
+		var t := result.best_tower
+		var name := "%s niv. %d" % [t.name, t.level] + (" · %s" % t.branch if t.branch != "" else "")
+		_end_row(grid, "Tour la plus meurtrière", name, Element.color(t.element).lerp(COLOR_TEXT, 0.35))
+		_end_row(grid, "", "%s dégâts · %d tués" % [_thousands(roundi(t.damage)), t.kills], COLOR_DIM)
+	var line := ColorRect.new()
+	line.color = COLOR_LINE.lightened(0.15)
+	line.custom_minimum_size = Vector2(0, 1)
+	box.add_child(line)
+	var score := HBoxContainer.new()
+	score.add_theme_constant_override("separation", 12)
+	score.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(score)
+	_label(score, "Score", 16, COLOR_DIM)
+	_score_label = _label(score, _thousands(result.score()), 26, COLOR_GOLD)
+	if result.is_new_record():
+		_label(score, "Nouveau record !", 15, COLOR_STIGMA)
+	else:
+		_label(score, "record : %s" % _thousands(result.previous_best), 14, COLOR_DIM)
+	var relics := HBoxContainer.new()
+	relics.add_theme_constant_override("separation", 8)
+	relics.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(relics)
+	relics.add_child(HudIcon.make(HudIcon.Shape.SKULL, COLOR_TEXT, 16))
+	_relics_label = _label(relics, "+%d reliques" % result.relics(), 18, COLOR_TEXT)
+	_label(relics, "· total %s" % _thousands(result.relics_total), 14, COLOR_DIM)
+	var note := _label(box, "Les reliques serviront à débloquer des talents permanents.", 12, COLOR_DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var again := _button(box, "Rejouer   [R]", 18)
+	again.custom_minimum_size = Vector2(0, 40)
+	again.add_theme_color_override("font_color", COLOR_GOLD)
+	again.pressed.connect(restart_requested.emit)
+	_end_panel.resized.connect(func() -> void:
+		_end_panel.position = area.get_center() - _end_panel.size / 2.0)
+
+
+func hide_end_screen() -> void:
+	if _end_panel != null:
+		_end_panel.queue_free()
+		_end_panel = null
+
+
+func is_end_screen_visible() -> bool:
+	return _end_panel != null
+
+
+## Texte du score et des reliques affichés (pour les tests).
+func end_screen_texts() -> PackedStringArray:
+	if _end_panel == null:
+		return PackedStringArray()
+	return PackedStringArray([_score_label.text, _relics_label.text])
+
+
+func _end_row(grid: GridContainer, key: String, value: String, color: Color = COLOR_TEXT) -> void:
+	_label(grid, key, 14, COLOR_DIM)
+	var v := _label(grid, value, 15, color)
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+## 345 s -> « 5 min 45 s ».
+func _duration(seconds: float) -> String:
+	var s := roundi(seconds)
+	return "%d min %02d s" % [s / 60, s % 60] if s >= 60 else "%d s" % s
+
+
+## 12345 -> « 12 345 ».
+func _thousands(n: int) -> String:
+	var digits := str(absi(n))
+	var out := ""
+	while digits.length() > 3:
+		out = " " + digits.right(3) + out
+		digits = digits.left(digits.length() - 3)
+	return ("-" if n < 0 else "") + digits + out
 
 
 func set_mode(display_name: String) -> void:
