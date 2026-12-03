@@ -37,6 +37,8 @@ Mise à jour à chaque fin de session (skill `fin-de-session`). Garder ce fichie
 - [x] Interface v2 (maquette validée) : frise des vagues, cartes des tours, plus de roue, détail au survol
 - [x] Sons, partie 1 : lecteur de sons (bus, variantes, limite de voix), clics, chantiers, vente, déblocage, vagues, vie perdue, volume
 - [x] Sons, partie 2 : impacts selon l'attaque, morts, or, fin de chantier, ruine démolie, cloche à la vie perdue, jingles de victoire et de défaite
+- [x] Sons plus sombres (sons matériels, graves), plus de son d'impact sur les tirs
+- [ ] Musique d'ambiance (plus tard)
 - [ ] Équilibrage après la session de test
 
 ## Prochaine étape

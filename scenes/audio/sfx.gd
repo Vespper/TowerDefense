@@ -38,11 +38,6 @@ const SOUNDS := {
 	# Fin de partie : glas grave pour la victoire, métal lourd encore plus grave pour la défaite
 	&"victory": {files = ["impact/impactBell_heavy_000.ogg"], bus = &"Music", db = 0.0, base = 0.55, pitch = 0.0, gap = 1.0},
 	&"defeat": {files = ["impact/impactMetal_heavy_000.ogg"], bus = &"Music", db = 0.0, base = 0.45, pitch = 0.0, gap = 1.0},
-	# Combat : impacts selon l'attaque de la tour (délai court : une rafale reste lisible sans saturer)
-	&"hit_light": {files = ["impact/impactWood_light_000.ogg", "impact/impactWood_light_001.ogg", "impact/impactWood_light_002.ogg"], bus = &"Sfx", db = -14.0, base = 0.85, pitch = 0.12, gap = 0.06},
-	&"hit_heavy": {files = ["impact/impactPunch_heavy_000.ogg", "impact/impactPunch_heavy_001.ogg", "impact/impactPunch_heavy_002.ogg"], bus = &"Sfx", db = -9.0, base = 0.8, pitch = 0.1, gap = 0.1},
-	&"hit_chain": {files = ["impact/impactMetal_heavy_001.ogg", "impact/impactMetal_heavy_002.ogg"], bus = &"Sfx", db = -14.0, base = 0.9, pitch = 0.12, gap = 0.08},
-	&"hit_poison": {files = ["impact/impactSoft_medium_000.ogg", "impact/impactSoft_medium_001.ogg", "impact/impactSoft_medium_002.ogg"], bus = &"Sfx", db = -12.0, base = 0.8, pitch = 0.1, gap = 0.08},
 	&"enemy_death": {files = ["impact/impactSoft_heavy_000.ogg", "impact/impactSoft_heavy_001.ogg", "impact/impactSoft_heavy_002.ogg"], bus = &"Sfx", db = -8.0, base = 0.8, pitch = 0.12, gap = 0.05},
 	&"gold": {files = ["rpg/handleCoins.ogg", "rpg/handleCoins2.ogg"], bus = &"Sfx", db = -16.0, base = 0.9, pitch = 0.1, gap = 0.12},
 }

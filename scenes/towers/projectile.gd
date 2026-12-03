@@ -46,7 +46,6 @@ func _draw() -> void:
 
 
 func _impact() -> void:
-	Sfx.play(_impact_sound())
 	if _splash > 0.0:
 		# La cible est toujours touchée (même volante) ; la zone autour ne touche que le sol
 		if _target != null:
@@ -110,13 +109,3 @@ func _spawn_flash() -> void:
 	get_parent().add_child(flash)
 	flash.global_position = global_position
 
-
-## Son d'impact selon l'attaque : zone (lourd), rebonds (verre), poison (mou), sinon carreau (bois léger).
-func _impact_sound() -> StringName:
-	if _splash > 0.0:
-		return &"hit_heavy"
-	if _chain_count > 0:
-		return &"hit_chain"
-	if _poison > 0.0:
-		return &"hit_poison"
-	return &"hit_light"
