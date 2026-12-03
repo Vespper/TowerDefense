@@ -42,7 +42,7 @@ Au passage au niveau 2, **U** choisit la branche A et **I** la branche B ; le ni
 ## Allure selon le niveau
 
 Une tour grandit à chaque amélioration, pour qu'on voie d'un coup d'œil où en est sa défense :
-- **Niveau 1** : socle et cœur de la couleur de la corruption.
+- **Niveau 1** : socle et cœur de la couleur de la corruption. Les tours de corruption portent au centre le **symbole de leur corruption** : soleil (Ferveur), œil (Démence), vagues (Abîme), flamme (Cendre), os croisés (Os), spores (Pourriture). Deux tours de même branche se distinguent ainsi par la forme, pas seulement par la couleur.
 - **Niveau 2** : créneaux aux quatre coins, cœur cerclé, et l'**emblème de la branche** choisie.
 - **Niveau 3** : créneaux aussi au milieu des côtés, de la couleur de la corruption, cadre coloré et emblème plus grand.
 
@@ -51,8 +51,8 @@ L'emblème vient du bonus dominant de la branche :
 | Emblème | Bonus | Exemples |
 |---|---|---|
 | Pointes aux coins | puissance (dégâts) | Carreaux lourds, Hurlement, Crâne |
-| Deux canons | cadence (+15 % ou plus) | Rafale, Litanie, Braises |
-| Long canon et lunette | portée (+15 % ou plus) | Sermon |
+| Deux canons clairs qui dépassent | cadence (+15 % ou plus) | Rafale, Litanie, Braises |
+| Un gros canon clair qui dépasse | portée (+15 % ou plus) | Sermon |
 | Onde autour du cœur | zone | Bûcher, Mitraille, Marée noire |
 | Trois nœuds reliés | rebonds | Volutes |
 | Gouttes | poison | Spores |
