@@ -38,3 +38,26 @@ Au passage au niveau 2, **U** choisit la branche A et **I** la branche B ; le ni
 | Cendre | Bûcher : zone + 15 px, dégâts × 1,4 | Braises : dégâts × 1,45, cadence × 1,15 |
 | Os | Charnier : zone + 20 px, dégâts × 1,35 | Crâne : dégâts × 1,75, portée × 1,1 |
 | Pourriture | Spores : poison × 1,9, dégâts × 1,2 | Vermine : dégâts × 1,5, cadence × 1,2 |
+
+## Allure selon le niveau
+
+Une tour grandit à chaque amélioration, pour qu'on voie d'un coup d'œil où en est sa défense :
+- **Niveau 1** : socle et cœur de la couleur de la corruption.
+- **Niveau 2** : créneaux aux quatre coins, cœur cerclé, et l'**emblème de la branche** choisie.
+- **Niveau 3** : créneaux aussi au milieu des côtés, de la couleur de la corruption, cadre coloré et emblème plus grand.
+
+L'emblème vient du bonus dominant de la branche :
+
+| Emblème | Bonus | Exemples |
+|---|---|---|
+| Pointes aux coins | puissance (dégâts) | Carreaux lourds, Hurlement, Crâne |
+| Deux canons | cadence (+15 % ou plus) | Rafale, Litanie, Braises |
+| Long canon et lunette | portée (+15 % ou plus) | Sermon |
+| Onde autour du cœur | zone | Bûcher, Mitraille, Marée noire |
+| Trois nœuds reliés | rebonds | Volutes |
+| Gouttes | poison | Spores |
+| Barreaux | ralentissement | Étreinte |
+
+À la fin d'un chantier (construction ou amélioration), la tour fait un « pop » : elle gonfle un instant et une onde part de son socle. Pendant une amélioration, elle garde son allure actuelle jusqu'à la fin du chantier.
+
+Planche de toutes les tours : `"$GODOT" --path . -s res://tests/tower_gallery.gd -- out=<fichier.png>` (fenêtre nécessaire).

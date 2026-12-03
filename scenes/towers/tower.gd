@@ -36,10 +36,15 @@ var _size: float = 32.0
 ## Recul au tir : 1 juste après le coup, retombe à 0. `_aim` : direction du dernier tir.
 var _recoil: float = 0.0
 var _aim: Vector2 = Vector2.UP
+## « Pop » de fin de chantier : 1 juste à la fin, retombe à 0.
+var _pop: float = 0.0
 
 ## Recul maximal de la tour au tir (px) et vitesse de retour.
 const RECOIL_DISTANCE := 4.0
 const RECOIL_RECOVERY := 9.0
+## « Pop » à la fin d'un chantier : gonflement maximal (0.2 = +20 %) et vitesse de retour.
+const POP_SCALE := 0.22
+const POP_RECOVERY := 2.5
 
 
 func setup(tower_data: TowerData, game_rules: GameRules, at_cell: Vector2i, cell_size: int, projectiles_root: Node) -> void:
@@ -55,6 +60,9 @@ func setup(tower_data: TowerData, game_rules: GameRules, at_cell: Vector2i, cell
 func _process(delta: float) -> void:
 	if _recoil > 0.0:
 		_recoil = maxf(_recoil - delta * RECOIL_RECOVERY, 0.0)
+		queue_redraw()
+	if _pop > 0.0:
+		_pop = maxf(_pop - delta * POP_RECOVERY, 0.0)
 		queue_redraw()
 	if not is_built():
 		return
@@ -84,22 +92,19 @@ func _draw() -> void:
 		if selected:
 			draw_rect(Rect2(-half - 2, -half - 2, _size + 4, _size + 4), Color.WHITE, false, 2.0)
 		return
-	draw_rect(Rect2(-half, -half, _size, _size), Color(0.2, 0.2, 0.25))
+	# Fin de chantier : la tour gonfle un instant et une onde part de son socle
+	var pop := 1.0 + POP_SCALE * _pop * _pop
+	if _pop > 0.0:
+		draw_arc(Vector2.ZERO, half * (1.0 + 0.9 * (1.0 - _pop)), 0, TAU, 32, Color(col.lightened(0.4), _pop * 0.8), 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(pop, pop))
+	# Pendant une amélioration, la tour garde l'allure de son niveau actuel jusqu'à la fin du chantier
+	var shown := level - 1 if is_upgrading() else level
+	TowerLook.draw_base(self, data, Vector2.ZERO, _size, shown)
 	# Recul : le cœur de la tour part à l'opposé du tir et s'éclaircit un instant
 	var kick := -_aim * RECOIL_DISTANCE * _recoil * _recoil
-	draw_set_transform(kick)
-	draw_rect(Rect2(-half + 4, -half + 4, _size - 8, _size - 8), col.lightened(0.35 * _recoil))
-	# Les tours de base ont un symbole pour les distinguer (même couleur neutre)
-	if data.splash_radius > 0.0 and data.element == Element.Type.NONE:
-		draw_circle(Vector2.ZERO, 6.0, Color(0.25, 0.25, 0.3))
-	elif data.chain_count > 0 and data.element == Element.Type.NONE:
-		draw_line(Vector2(-6, -6), Vector2(2, 0), Color(0.4, 0.3, 0.8), 3.0)
-		draw_line(Vector2(2, 0), Vector2(-2, 2), Color(0.4, 0.3, 0.8), 3.0)
-		draw_line(Vector2(-2, 2), Vector2(6, 8), Color(0.4, 0.3, 0.8), 3.0)
+	draw_set_transform(kick, 0.0, Vector2(pop, pop))
+	TowerLook.draw_core(self, data, Vector2.ZERO, _size, shown, chosen_branch(), maxf(_recoil, _pop))
 	draw_set_transform(Vector2.ZERO)
-	# Un point par niveau
-	for i in range(level):
-		draw_circle(Vector2(-half + 7 + i * 8, half - 6), 2.5, Color.WHITE)
 	if is_upgrading():
 		# Amélioration en cours : tour assombrie (hors service), flèche vers le haut, barre d'avancement
 		draw_rect(Rect2(-half, -half, _size, _size), Color(0, 0, 0, 0.55))
@@ -109,6 +114,11 @@ func _draw() -> void:
 	if selected:
 		draw_rect(Rect2(-half - 2, -half - 2, _size + 4, _size + 4), Color.WHITE, false, 2.0)
 		draw_arc(Vector2.ZERO, attack_range(), 0, TAU, 64, Color(1, 1, 1, 0.35), 1.5)
+
+
+## Vrai juste après la fin d'un chantier (construction ou amélioration), pendant le « pop ».
+func is_popping() -> bool:
+	return _pop > 0.0
 
 
 ## Vrai juste après un tir, pendant le recul.
@@ -138,6 +148,7 @@ func work(delta: float, speed: float = 1.0) -> void:
 	queue_redraw()
 	if is_built():
 		_pending_cost = 0
+		_pop = 1.0
 		built.emit(self)
 
 
