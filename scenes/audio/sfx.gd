@@ -15,33 +15,36 @@ const SETTINGS_PATH := "user://settings.cfg"
 const MAX_VOICES := 14
 const SOUND_DIR := "res://assets/sounds/"
 
-## id -> { files: variantes, bus, db: volume, pitch: variation de hauteur (±), gap: secondes min. entre deux lectures }
+## id -> { files: variantes, bus, db: volume, base: hauteur de base (< 1 = plus grave, plus sombre),
+## pitch: variation de hauteur (±), gap: secondes min. entre deux lectures }.
+## Direction : sons matériels (tissu, cuir, bois, métal, cloche) joués un peu graves ; pas de bips d'interface.
 const SOUNDS := {
 	# Interface
-	&"ui_click": {files = ["interface/click_001.ogg", "interface/click_002.ogg", "interface/click_003.ogg"], bus = &"Ui", db = -10.0, pitch = 0.06, gap = 0.04},
-	&"ui_select": {files = ["interface/select_001.ogg", "interface/select_002.ogg"], bus = &"Ui", db = -8.0, pitch = 0.04, gap = 0.05},
-	&"ui_error": {files = ["interface/error_006.ogg"], bus = &"Ui", db = -8.0, pitch = 0.0, gap = 0.25},
-	&"ui_toggle": {files = ["interface/toggle_001.ogg", "interface/toggle_002.ogg"], bus = &"Ui", db = -8.0, pitch = 0.0, gap = 0.05},
+	&"ui_click": {files = ["rpg/cloth1.ogg", "rpg/cloth2.ogg", "rpg/cloth3.ogg"], bus = &"Ui", db = -8.0, base = 0.9, pitch = 0.06, gap = 0.04},
+	&"ui_select": {files = ["rpg/handleSmallLeather.ogg", "rpg/handleSmallLeather2.ogg"], bus = &"Ui", db = -6.0, base = 0.9, pitch = 0.05, gap = 0.05},
+	&"ui_error": {files = ["rpg/metalLatch.ogg"], bus = &"Ui", db = -6.0, base = 0.7, pitch = 0.0, gap = 0.25},
+	&"ui_toggle": {files = ["rpg/bookClose.ogg"], bus = &"Ui", db = -6.0, base = 0.85, pitch = 0.0, gap = 0.05},
 	# Construction (ordres donnés au bâtisseur)
-	&"build_order": {files = ["interface/drop_001.ogg", "interface/drop_002.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.08, gap = 0.05},
-	&"upgrade_order": {files = ["interface/switch_002.ogg", "interface/switch_003.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.05, gap = 0.05},
-	&"sell": {files = ["rpg/handleCoins.ogg", "rpg/handleCoins2.ogg"], bus = &"Sfx", db = -4.0, pitch = 0.05, gap = 0.05},
-	&"built": {files = ["impact/impactMining_000.ogg", "impact/impactMining_001.ogg", "impact/impactMining_002.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.06, gap = 0.08},
-	&"ruin_cleared": {files = ["impact/impactWood_heavy_000.ogg", "impact/impactWood_heavy_001.ogg", "impact/impactWood_heavy_002.ogg"], bus = &"Sfx", db = -4.0, pitch = 0.05, gap = 0.1},
-	# Progression
-	&"unlock": {files = ["interface/maximize_008.ogg"], bus = &"Sfx", db = -3.0, pitch = 0.0, gap = 0.2},
-	&"wave_start": {files = ["interface/bong_001.ogg"], bus = &"Sfx", db = -4.0, pitch = 0.0, gap = 0.5},
-	&"wave_cleared": {files = ["interface/confirmation_002.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.0, gap = 0.3},
-	&"life_lost": {files = ["impact/impactBell_heavy_000.ogg", "impact/impactBell_heavy_001.ogg", "impact/impactBell_heavy_002.ogg"], bus = &"Sfx", db = -3.0, pitch = 0.04, gap = 0.15},
-	&"victory": {files = ["jingles/jingles_HIT00.ogg"], bus = &"Music", db = -2.0, pitch = 0.0, gap = 1.0},
-	&"defeat": {files = ["jingles/jingles_PIZZI03.ogg"], bus = &"Music", db = -2.0, pitch = 0.0, gap = 1.0},
+	&"build_order": {files = ["impact/impactPlank_medium_000.ogg", "impact/impactPlank_medium_001.ogg", "impact/impactPlank_medium_002.ogg"], bus = &"Sfx", db = -6.0, base = 0.85, pitch = 0.06, gap = 0.05},
+	&"upgrade_order": {files = ["rpg/drawKnife1.ogg", "rpg/drawKnife2.ogg", "rpg/drawKnife3.ogg"], bus = &"Sfx", db = -6.0, base = 0.85, pitch = 0.05, gap = 0.05},
+	&"sell": {files = ["rpg/handleCoins.ogg", "rpg/handleCoins2.ogg"], bus = &"Sfx", db = -4.0, base = 0.9, pitch = 0.05, gap = 0.05},
+	&"built": {files = ["impact/impactMining_000.ogg", "impact/impactMining_001.ogg", "impact/impactMining_002.ogg"], bus = &"Sfx", db = -6.0, base = 0.85, pitch = 0.06, gap = 0.08},
+	&"ruin_cleared": {files = ["impact/impactWood_heavy_000.ogg", "impact/impactWood_heavy_001.ogg", "impact/impactWood_heavy_002.ogg"], bus = &"Sfx", db = -4.0, base = 0.8, pitch = 0.05, gap = 0.1},
+	# Progression : la porte s'ouvre sur une vague et se referme quand elle est vaincue
+	&"unlock": {files = ["rpg/bookOpen.ogg"], bus = &"Sfx", db = -2.0, base = 0.75, pitch = 0.0, gap = 0.2},
+	&"wave_start": {files = ["rpg/doorOpen_1.ogg", "rpg/doorOpen_2.ogg"], bus = &"Sfx", db = -3.0, base = 0.7, pitch = 0.03, gap = 0.5},
+	&"wave_cleared": {files = ["rpg/doorClose_1.ogg", "rpg/doorClose_2.ogg", "rpg/doorClose_3.ogg"], bus = &"Sfx", db = -4.0, base = 0.75, pitch = 0.03, gap = 0.3},
+	&"life_lost": {files = ["impact/impactBell_heavy_000.ogg", "impact/impactBell_heavy_001.ogg", "impact/impactBell_heavy_002.ogg"], bus = &"Sfx", db = -3.0, base = 0.8, pitch = 0.04, gap = 0.15},
+	# Fin de partie : glas grave pour la victoire, métal lourd encore plus grave pour la défaite
+	&"victory": {files = ["impact/impactBell_heavy_000.ogg"], bus = &"Music", db = 0.0, base = 0.55, pitch = 0.0, gap = 1.0},
+	&"defeat": {files = ["impact/impactMetal_heavy_000.ogg"], bus = &"Music", db = 0.0, base = 0.45, pitch = 0.0, gap = 1.0},
 	# Combat : impacts selon l'attaque de la tour (délai court : une rafale reste lisible sans saturer)
-	&"hit_light": {files = ["impact/impactWood_light_000.ogg", "impact/impactWood_light_001.ogg", "impact/impactWood_light_002.ogg"], bus = &"Sfx", db = -14.0, pitch = 0.12, gap = 0.06},
-	&"hit_heavy": {files = ["impact/impactPunch_heavy_000.ogg", "impact/impactPunch_heavy_001.ogg", "impact/impactPunch_heavy_002.ogg"], bus = &"Sfx", db = -9.0, pitch = 0.1, gap = 0.1},
-	&"hit_chain": {files = ["impact/impactGlass_light_000.ogg", "impact/impactGlass_light_001.ogg", "impact/impactGlass_light_002.ogg"], bus = &"Sfx", db = -12.0, pitch = 0.12, gap = 0.08},
-	&"hit_poison": {files = ["impact/impactSoft_medium_000.ogg", "impact/impactSoft_medium_001.ogg", "impact/impactSoft_medium_002.ogg"], bus = &"Sfx", db = -12.0, pitch = 0.1, gap = 0.08},
-	&"enemy_death": {files = ["impact/impactSoft_heavy_000.ogg", "impact/impactSoft_heavy_001.ogg", "impact/impactSoft_heavy_002.ogg"], bus = &"Sfx", db = -8.0, pitch = 0.12, gap = 0.05},
-	&"gold": {files = ["rpg/handleCoins.ogg", "rpg/handleCoins2.ogg"], bus = &"Sfx", db = -16.0, pitch = 0.1, gap = 0.12},
+	&"hit_light": {files = ["impact/impactWood_light_000.ogg", "impact/impactWood_light_001.ogg", "impact/impactWood_light_002.ogg"], bus = &"Sfx", db = -14.0, base = 0.85, pitch = 0.12, gap = 0.06},
+	&"hit_heavy": {files = ["impact/impactPunch_heavy_000.ogg", "impact/impactPunch_heavy_001.ogg", "impact/impactPunch_heavy_002.ogg"], bus = &"Sfx", db = -9.0, base = 0.8, pitch = 0.1, gap = 0.1},
+	&"hit_chain": {files = ["impact/impactMetal_heavy_001.ogg", "impact/impactMetal_heavy_002.ogg"], bus = &"Sfx", db = -14.0, base = 0.9, pitch = 0.12, gap = 0.08},
+	&"hit_poison": {files = ["impact/impactSoft_medium_000.ogg", "impact/impactSoft_medium_001.ogg", "impact/impactSoft_medium_002.ogg"], bus = &"Sfx", db = -12.0, base = 0.8, pitch = 0.1, gap = 0.08},
+	&"enemy_death": {files = ["impact/impactSoft_heavy_000.ogg", "impact/impactSoft_heavy_001.ogg", "impact/impactSoft_heavy_002.ogg"], bus = &"Sfx", db = -8.0, base = 0.8, pitch = 0.12, gap = 0.05},
+	&"gold": {files = ["rpg/handleCoins.ogg", "rpg/handleCoins2.ogg"], bus = &"Sfx", db = -16.0, base = 0.9, pitch = 0.1, gap = 0.12},
 }
 
 static var _instance: Sfx
@@ -126,7 +129,7 @@ func _play(id: StringName) -> void:
 	player.stream = list[randi() % list.size()]
 	player.bus = def.bus
 	player.volume_db = def.db
-	player.pitch_scale = 1.0 + randf_range(-def.pitch, def.pitch)
+	player.pitch_scale = def.base * (1.0 + randf_range(-def.pitch, def.pitch))
 	player.play()
 
 
