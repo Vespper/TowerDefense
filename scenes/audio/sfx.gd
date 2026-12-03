@@ -25,12 +25,23 @@ const SOUNDS := {
 	# Construction (ordres donnés au bâtisseur)
 	&"build_order": {files = ["interface/drop_001.ogg", "interface/drop_002.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.08, gap = 0.05},
 	&"upgrade_order": {files = ["interface/switch_002.ogg", "interface/switch_003.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.05, gap = 0.05},
-	&"sell": {files = ["interface/back_001.ogg", "interface/back_002.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.05, gap = 0.05},
+	&"sell": {files = ["rpg/handleCoins.ogg", "rpg/handleCoins2.ogg"], bus = &"Sfx", db = -4.0, pitch = 0.05, gap = 0.05},
+	&"built": {files = ["impact/impactMining_000.ogg", "impact/impactMining_001.ogg", "impact/impactMining_002.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.06, gap = 0.08},
+	&"ruin_cleared": {files = ["impact/impactWood_heavy_000.ogg", "impact/impactWood_heavy_001.ogg", "impact/impactWood_heavy_002.ogg"], bus = &"Sfx", db = -4.0, pitch = 0.05, gap = 0.1},
 	# Progression
 	&"unlock": {files = ["interface/maximize_008.ogg"], bus = &"Sfx", db = -3.0, pitch = 0.0, gap = 0.2},
 	&"wave_start": {files = ["interface/bong_001.ogg"], bus = &"Sfx", db = -4.0, pitch = 0.0, gap = 0.5},
 	&"wave_cleared": {files = ["interface/confirmation_002.ogg"], bus = &"Sfx", db = -6.0, pitch = 0.0, gap = 0.3},
-	&"life_lost": {files = ["interface/glitch_001.ogg", "interface/glitch_002.ogg"], bus = &"Sfx", db = -4.0, pitch = 0.05, gap = 0.12},
+	&"life_lost": {files = ["impact/impactBell_heavy_000.ogg", "impact/impactBell_heavy_001.ogg", "impact/impactBell_heavy_002.ogg"], bus = &"Sfx", db = -3.0, pitch = 0.04, gap = 0.15},
+	&"victory": {files = ["jingles/jingles_HIT00.ogg"], bus = &"Music", db = -2.0, pitch = 0.0, gap = 1.0},
+	&"defeat": {files = ["jingles/jingles_PIZZI03.ogg"], bus = &"Music", db = -2.0, pitch = 0.0, gap = 1.0},
+	# Combat : impacts selon l'attaque de la tour (délai court : une rafale reste lisible sans saturer)
+	&"hit_light": {files = ["impact/impactWood_light_000.ogg", "impact/impactWood_light_001.ogg", "impact/impactWood_light_002.ogg"], bus = &"Sfx", db = -14.0, pitch = 0.12, gap = 0.06},
+	&"hit_heavy": {files = ["impact/impactPunch_heavy_000.ogg", "impact/impactPunch_heavy_001.ogg", "impact/impactPunch_heavy_002.ogg"], bus = &"Sfx", db = -9.0, pitch = 0.1, gap = 0.1},
+	&"hit_chain": {files = ["impact/impactGlass_light_000.ogg", "impact/impactGlass_light_001.ogg", "impact/impactGlass_light_002.ogg"], bus = &"Sfx", db = -12.0, pitch = 0.12, gap = 0.08},
+	&"hit_poison": {files = ["impact/impactSoft_medium_000.ogg", "impact/impactSoft_medium_001.ogg", "impact/impactSoft_medium_002.ogg"], bus = &"Sfx", db = -12.0, pitch = 0.1, gap = 0.08},
+	&"enemy_death": {files = ["impact/impactSoft_heavy_000.ogg", "impact/impactSoft_heavy_001.ogg", "impact/impactSoft_heavy_002.ogg"], bus = &"Sfx", db = -8.0, pitch = 0.12, gap = 0.05},
+	&"gold": {files = ["rpg/handleCoins.ogg", "rpg/handleCoins2.ogg"], bus = &"Sfx", db = -16.0, pitch = 0.1, gap = 0.12},
 }
 
 static var _instance: Sfx

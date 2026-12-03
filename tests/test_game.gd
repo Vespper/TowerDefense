@@ -175,6 +175,8 @@ func _report() -> void:
 	var levels := 0
 	for t in _main.towers():
 		levels += t.level
+	if Sfx.instance() != null:
+		print("  sons joués : %s" % str(Sfx.instance().played))
 	print("Résultat : %s (%s) après %.0f s — %d vagues vaincues sur %d, vies %d/%d, or %d, %d tours (niveaux cumulés %d), %d corruptions" % [
 		result, _main.mode.display_name, _elapsed, _main.waves_cleared, _main.waves.size(),
 		_main.lives, _main.mode.start_lives, _main.gold, _main.towers().size(), levels, _main.elements.size()

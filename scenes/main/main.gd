@@ -301,7 +301,9 @@ func try_build(index: int, cell: Vector2i) -> Tower:
 	tower.global_position = board.cell_to_world(cell)
 	_towers_by_cell[cell] = tower
 	board.set_occupied(cell, true)
-	tower.built.connect(func(_t: Tower) -> void: _refresh_hud())
+	tower.built.connect(func(_t: Tower) -> void:
+		Sfx.play(&"built")
+		_refresh_hud())
 	Sfx.play(&"build_order")
 	builder.order(tower)
 	_refresh_hud()
@@ -362,6 +364,7 @@ func _spawn_ruins() -> void:
 
 
 func _on_ruin_cleared(ruin: Ruin) -> void:
+	Sfx.play(&"ruin_cleared")
 	_ruins_by_cell.erase(ruin.cell)
 	board.set_blocked(ruin.cell, false)
 	ruin.queue_free()
@@ -425,6 +428,8 @@ func _on_enemy_spawned(enemy: Enemy) -> void:
 func _on_enemy_died(enemy: Enemy) -> void:
 	var bounty := bounty_of(enemy)
 	gold += bounty
+	Sfx.play(&"enemy_death")
+	Sfx.play(&"gold")
 	var burst := DeathBurst.new()
 	burst.color = Element.color(enemy.element)
 	burst.radius = enemy.data.radius
@@ -517,6 +522,7 @@ func _check_wave_cleared(w: int) -> void:
 
 func _end_game(won: bool) -> void:
 	state = State.WON if won else State.LOST
+	Sfx.play(&"victory" if won else &"defeat")
 	spawner.stop()
 	enemies_root.process_mode = Node.PROCESS_MODE_DISABLED
 	towers_root.process_mode = Node.PROCESS_MODE_DISABLED
