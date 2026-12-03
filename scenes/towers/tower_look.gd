@@ -105,47 +105,37 @@ static func draw_glyph(ci: CanvasItem, element: Element.Type, center: Vector2, p
 			ci.draw_circle(center + Vector2(0.2, -3.6) * s, 2.0 * s, dark)
 
 
-## Emblème de la branche, autour du cœur (pour ne pas cacher le symbole des tours de base).
+## Emblème de la branche : un « cimier » clair, cerclé de noir, qui dépasse du haut du socle.
+## Même place et même style pour toutes les branches ; seule la forme change :
+## pointe (puissance), deux canons fins (cadence), un gros canon (portée), mortier large (zone),
+## trident (rebonds), goutte (poison), anneau d'entrave (ralentissement). Plus grand au niveau 3.
 static func draw_emblem(ci: CanvasItem, emblem: TowerBranch.Emblem, center: Vector2, px: float, level: int, col: Color) -> void:
-	var s := px / REFERENCE_SIZE * (1.0 if level <= 2 else 1.3)
-	var h := px / 2.0
-	var dark := Color(0.09, 0.08, 0.09, 0.9)
-	var bright := col.lightened(0.25)
+	var s := px / REFERENCE_SIZE * (1.0 if level <= 2 else 1.25)
+	var top := center + Vector2(0, -px / 2.0)
+	var fill := col.lightened(0.3)
+	var line := Color(0.09, 0.08, 0.09)
 	match emblem:
 		TowerBranch.Emblem.POWER:
-			# Pointes aux quatre coins du cœur, tournées vers l'extérieur
-			for d in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-				var tip: Vector2 = center + d * (h - 1.0)
-				var a: Vector2 = center + d * (h - 9.0 * s) + Vector2(d.x, -d.y) * 3.0 * s
-				var b: Vector2 = center + d * (h - 9.0 * s) - Vector2(d.x, -d.y) * 3.0 * s
-				ci.draw_colored_polygon(PackedVector2Array([tip, a, b]), dark)
+			_crest(ci, PackedVector2Array([top + Vector2(0, -9) * s, top + Vector2(4.5, 3) * s, top + Vector2(-4.5, 3) * s]), fill, line)
 		TowerBranch.Emblem.FIRE_RATE:
-			# Deux canons qui dépassent du socle, vers le haut (clairs, cerclés de noir)
-			for x in [-5.0, 5.0]:
-				_barrel(ci, Rect2(center + Vector2(x * s - 1.5 * s, -h - 4.0 * s), Vector2(3.0 * s, 9.0 * s)), bright, dark)
+			for x in [-4.5, 4.5]:
+				_crest(ci, _box(top + Vector2(x, -2.5) * s, Vector2(3, 10) * s), fill, line)
 		TowerBranch.Emblem.RANGE:
-			# Un seul canon, large et long, qui dépasse du socle vers le haut
-			_barrel(ci, Rect2(center + Vector2(-2.5 * s, -h - 7.0 * s), Vector2(5.0 * s, 13.0 * s)), bright, dark)
+			_crest(ci, _box(top + Vector2(0, -4) * s, Vector2(5.5, 14) * s), fill, line)
 		TowerBranch.Emblem.SPLASH:
-			# Onde autour du cœur
-			ci.draw_arc(center, h * 0.62, 0, TAU, 32, dark, 2.0 * s)
+			_crest(ci, PackedVector2Array([top + Vector2(-7, 3) * s, top + Vector2(-5, -5) * s, top + Vector2(5, -5) * s, top + Vector2(7, 3) * s]), fill, line)
 		TowerBranch.Emblem.CHAIN:
-			# Trois nœuds reliés (éclair qui rebondit)
-			var pts := PackedVector2Array([center + Vector2(-h + 6, -h + 6), center + Vector2(h - 6, -h + 6), center + Vector2(0, h - 6)])
-			ci.draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[0]]), Color(dark, 0.6), 1.5 * s)
-			for p in pts:
-				ci.draw_circle(p, 2.8 * s, bright)
-				ci.draw_arc(p, 2.8 * s, 0, TAU, 12, dark, 1.0)
+			for x in [-5.0, 0.0, 5.0]:
+				_crest(ci, PackedVector2Array([top + Vector2(x - 1.5, 3) * s, top + Vector2(x, -7 if x == 0.0 else -5) * s, top + Vector2(x + 1.5, 3) * s]), fill, line)
+			_crest(ci, _box(top + Vector2(0, 2) * s, Vector2(13, 2.5) * s), fill, line)
 		TowerBranch.Emblem.POISON:
-			# Gouttes sous le cœur
-			for x in [-6.0, 0.0, 6.0]:
-				var p := center + Vector2(x * s, h - 4.0 * s + (2.0 * s if x == 0.0 else 0.0))
-				ci.draw_circle(p, 2.4 * s, dark)
+			var drop := PackedVector2Array([top + Vector2(0, -9) * s])
+			for i in 11:
+				drop.append(top + Vector2(0, -1) * s + Vector2.from_angle(-0.25 * PI + 1.5 * PI * i / 10.0) * 4.0 * s)
+			_crest(ci, drop, fill, line)
 		TowerBranch.Emblem.SLOW:
-			# Barreaux sur les côtés (entrave)
-			for x in [-1.0, 1.0]:
-				for y in [-5.0, 0.0, 5.0]:
-					ci.draw_rect(Rect2(center + Vector2(x * (h - 4.0 * s) - 2.0 * s, y * s - 1.0 * s), Vector2(4.0 * s, 2.0 * s)), dark)
+			ci.draw_arc(top + Vector2(0, -3) * s, 4.5 * s, 0, TAU, 20, line, 4.5 * s)
+			ci.draw_arc(top + Vector2(0, -3) * s, 4.5 * s, 0, TAU, 20, fill, 2.5 * s)
 
 
 ## Tour complète (icône de l'interface).
@@ -154,6 +144,15 @@ static func draw_icon(ci: CanvasItem, data: TowerData, center: Vector2, px: floa
 	draw_core(ci, data, center, px, level, branch)
 
 
-static func _barrel(ci: CanvasItem, rect: Rect2, fill: Color, outline: Color) -> void:
-	ci.draw_rect(rect.grow(1.0), outline)
-	ci.draw_rect(rect, fill)
+## Rectangle centré en `c`, de taille `size`, en polygone.
+static func _box(c: Vector2, size: Vector2) -> PackedVector2Array:
+	var hs := size / 2.0
+	return PackedVector2Array([c - hs, c + Vector2(hs.x, -hs.y), c + hs, c + Vector2(-hs.x, hs.y)])
+
+
+## Forme claire cerclée de noir.
+static func _crest(ci: CanvasItem, pts: PackedVector2Array, fill: Color, outline: Color) -> void:
+	ci.draw_colored_polygon(pts, fill)
+	var closed := pts.duplicate()
+	closed.append(pts[0])
+	ci.draw_polyline(closed, outline, 1.5)
