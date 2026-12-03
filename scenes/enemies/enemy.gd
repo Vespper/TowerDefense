@@ -19,6 +19,8 @@ var _slow_factor: float = 1.0
 var _slow_time: float = 0.0
 var _poison_dps: float = 0.0
 var _poison_time: float = 0.0
+## Tour qui a empoisonné l'ennemi (pour lui compter les dégâts du poison).
+var _poison_source: Tower
 var _dead: bool = false
 ## Temps restant du flash blanc après un coup reçu.
 var _flash_time: float = 0.0
@@ -129,14 +131,20 @@ func remaining_distance() -> float:
 
 
 ## `flash` : blanchit l'ennemi un instant (coups directs ; pas pour le poison, qui frappe à chaque image).
-func take_damage(amount: float, flash: bool = true) -> void:
+## `source` : tour qui frappe ; elle compte les dégâts réellement infligés et ses victimes (bilan de fin de partie).
+func take_damage(amount: float, flash: bool = true, source: Tower = null) -> void:
 	if _dead:
 		return
 	if flash:
 		_flash_time = FLASH_DURATION
+	var dealt := minf(amount, maxf(health, 0.0))
 	health -= amount
+	if is_instance_valid(source):
+		source.damage_dealt += dealt
 	if health <= 0.0:
 		_dead = true
+		if is_instance_valid(source):
+			source.kills += 1
 		if data.heal_on_death > 0.0:
 			_heal_neighbors()
 		died.emit(self)
@@ -153,7 +161,9 @@ func apply_slow(factor: float, duration: float) -> void:
 
 
 ## Garde le poison le plus fort ; la durée repart.
-func apply_poison(dps: float, duration: float) -> void:
+func apply_poison(dps: float, duration: float, source: Tower = null) -> void:
+	if source != null and dps >= _poison_dps:
+		_poison_source = source
 	_poison_dps = maxf(_poison_dps if _poison_time > 0.0 else 0.0, dps)
 	_poison_time = maxf(_poison_time, duration)
 
@@ -166,7 +176,7 @@ func _update_effects(delta: float) -> void:
 	if _poison_time > 0.0:
 		var tick := minf(delta, _poison_time)
 		_poison_time -= delta
-		take_damage(_poison_dps * tick, false)
+		take_damage(_poison_dps * tick, false, _poison_source if is_instance_valid(_poison_source) else null)
 
 
 func heal(amount: float) -> void:

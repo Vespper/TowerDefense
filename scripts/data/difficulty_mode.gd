@@ -11,3 +11,5 @@ extends Resource
 @export var bounty_multiplier: float = 1.0
 @export var start_lives: int = 20
 @export var start_gold: int = 80
+## Multiplicateur du score et des reliques gagnées en fin de partie.
+@export var reward_multiplier: float = 1.0

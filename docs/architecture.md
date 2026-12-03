@@ -14,6 +14,7 @@ scenes/effects/   retours visuels de courte durée (éclatement à la mort, chif
 scenes/audio/     bruitages (Sfx : table des sons, bus, volume)
 scenes/ui/        HUD
 scripts/data/     Resources de données (GameRules, MapData, BuilderData, TowerData, TowerBranch, EnemyData, WaveData), Element et Armor
+scripts/meta/     bilan de partie (GameResult : score, reliques) et profil sauvegardé (Profile : reliques, records)
 data/             contenu de jeu en .tres : rules.tres, builder.tres, maps/, towers/, enemies/, waves/
 tests/            tests headless (tools/test.sh)
 tools/            scripts bash (check, test, run, screenshot)

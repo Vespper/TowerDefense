@@ -44,6 +44,15 @@ var element_boosts: Dictionary = {}
 ## Vagues dont un élite a atteint la sortie (stigmate perdu).
 var _elite_escaped: Dictionary = {}
 
+## Bilan de la partie : ennemis tués, or gagné (primes, intérêts, bonus), temps de jeu.
+var kills: int = 0
+var gold_earned: int = 0
+var game_time: float = 0.0
+## Tours vendues, gardées pour le bilan (tour la plus meurtrière).
+var _sold_towers: Array[Dictionary] = []
+## Bilan de la partie, rempli à la fin.
+var result: GameResult
+
 ## Ennemis encore en vie par vague (index de vague -> nombre).
 var _alive_by_wave: Dictionary = {}
 ## Vagues dont toutes les apparitions sont faites.
@@ -103,6 +112,7 @@ func _ready() -> void:
 	hud.elite_chosen.connect(choose_elite)
 	hud.set_tower_types(tower_types, rules.strong_multiplier, rules.weak_multiplier)
 	hud.mode_chosen.connect(choose_mode)
+	hud.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
 	if modes.is_empty():
 		_refresh_hud()
 	elif preset_mode >= 0:
@@ -110,7 +120,7 @@ func _ready() -> void:
 	else:
 		# Le temps est arrêté tant que le joueur n'a pas choisi son mode
 		get_tree().paused = true
-		hud.show_mode_choice(modes, last_mode)
+		hud.show_mode_choice(modes, last_mode, Profile.load_profile())
 		_refresh_hud()
 
 
@@ -133,6 +143,7 @@ func choose_mode(index: int) -> void:
 func _process(delta: float) -> void:
 	if is_finished() or is_paused():
 		return
+	game_time += delta
 	if not spawner.is_spawning() and wave_index < waves.size():
 		next_wave_in -= delta
 		if next_wave_in <= 0.0:
@@ -376,6 +387,7 @@ func sell(tower: Tower) -> void:
 	if tower == null or is_finished():
 		return
 	gold += tower.sell_value()
+	_sold_towers.append(_tower_record(tower))
 	Sfx.play(&"sell")
 	_towers_by_cell.erase(tower.cell)
 	board.set_occupied(tower.cell, false)
@@ -389,7 +401,9 @@ func sell(tower: Tower) -> void:
 func start_next_wave() -> bool:
 	if not can_call_wave() or is_choosing_mode():
 		return false
-	gold += rules.early_call_bonus(next_wave_in)
+	var bonus := rules.early_call_bonus(next_wave_in)
+	gold += bonus
+	gold_earned += bonus
 	_launch_wave()
 	return true
 
@@ -428,6 +442,8 @@ func _on_enemy_spawned(enemy: Enemy) -> void:
 func _on_enemy_died(enemy: Enemy) -> void:
 	var bounty := bounty_of(enemy)
 	gold += bounty
+	gold_earned += bounty
+	kills += 1
 	Sfx.play(&"enemy_death")
 	Sfx.play(&"gold")
 	var burst := DeathBurst.new()
@@ -502,7 +518,9 @@ func _check_wave_cleared(w: int) -> void:
 	Sfx.play(&"wave_cleared")
 	var number := w + 1
 	# Intérêts sur l'or gardé, puis bonus de fin de vague
-	gold += rules.interest(gold) + rules.wave_bonus(number)
+	var earned := rules.interest(gold) + rules.wave_bonus(number)
+	gold += earned
+	gold_earned += earned
 	if rules.gives_essence(number):
 		essences += 1
 		hud.announce("+1 stigmate ! Clique sur une corruption verrouillée, en bas, pour la débloquer")
@@ -527,11 +545,16 @@ func _end_game(won: bool) -> void:
 	enemies_root.process_mode = Node.PROCESS_MODE_DISABLED
 	towers_root.process_mode = Node.PROCESS_MODE_DISABLED
 	projectiles_root.process_mode = Node.PROCESS_MODE_DISABLED
+	# Les effets de zone figés au milieu de l'écran de fin gênent la lecture
+	for p in projectiles_root.get_children():
+		p.queue_free()
 	select_build(-1)
 	_select_tower(null)
 	Engine.time_scale = 1.0
 	_refresh_hud()
-	hud.show_message(("Victoire !" if won else "Défaite") + "\nR pour rejouer")
+	result = _make_result(won)
+	Profile.load_profile().record(result)
+	hud.show_end_screen(result)
 	game_ended.emit(won)
 
 
@@ -637,3 +660,33 @@ func _refresh_wave_hud() -> void:
 	else:
 		hud.set_wave(wave_index + 1, waves.size(), _wave_preview(wave_index), false,
 				next_wave_in, rules.early_call_bonus(next_wave_in))
+
+
+## Résumé d'une tour pour le bilan.
+func _tower_record(tower: Tower) -> Dictionary:
+	var b := tower.chosen_branch()
+	return {
+		name = tower.data.display_name, level = tower.level, branch = b.display_name if b != null else "",
+		damage = tower.damage_dealt, kills = tower.kills, element = tower.data.element,
+	}
+
+
+func _make_result(won: bool) -> GameResult:
+	var r := GameResult.new()
+	r.won = won
+	r.mode_name = mode.display_name if mode != null else "Normal"
+	r.reward_multiplier = mode.reward_multiplier if mode != null else 1.0
+	r.start_lives = mode.start_lives if mode != null else rules.start_lives
+	r.waves_cleared = waves_cleared
+	r.waves_total = waves.size()
+	r.lives = lives
+	r.kills = kills
+	r.gold_earned = gold_earned
+	r.game_time = game_time
+	var records := _sold_towers.duplicate()
+	for t in towers():
+		records.append(_tower_record(t))
+	for rec in records:
+		if r.best_tower.is_empty() or rec.damage > r.best_tower.damage:
+			r.best_tower = rec
+	return r

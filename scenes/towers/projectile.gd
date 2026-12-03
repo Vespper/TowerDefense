@@ -4,6 +4,8 @@ extends Node2D
 ## ralentissement, poison. La zone ne touche pas les volants.
 
 var _tower_data: TowerData
+## Tour qui a tiré (peut avoir été vendue entre-temps : vérifier avec is_instance_valid).
+var _tower: Tower
 var _rules: GameRules
 var _damage: float
 var _poison: float
@@ -16,6 +18,7 @@ var _last_target_pos: Vector2
 
 func setup(tower: Tower, target: Enemy) -> void:
 	_tower_data = tower.data
+	_tower = tower
 	_rules = tower.rules
 	_damage = tower.damage()
 	_poison = tower.poison_dps()
@@ -98,8 +101,8 @@ func _hit(enemy: Enemy) -> void:
 	if _slow < 1.0:
 		enemy.apply_slow(_slow, _tower_data.slow_duration)
 	if _poison > 0.0:
-		enemy.apply_poison(_poison * mult, _tower_data.poison_duration)
-	enemy.take_damage(_damage * mult)
+		enemy.apply_poison(_poison * mult, _tower_data.poison_duration, _tower if is_instance_valid(_tower) else null)
+	enemy.take_damage(_damage * mult, true, _tower if is_instance_valid(_tower) else null)
 
 
 func _spawn_flash() -> void:

@@ -10,3 +10,4 @@ health_multiplier = 1.05
 bounty_multiplier = 1.0
 start_lives = 15
 start_gold = 80
+reward_multiplier = 1.5
