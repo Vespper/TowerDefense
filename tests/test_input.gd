@@ -80,6 +80,7 @@ func _process(_delta: float) -> bool:
 				_check(_main.builder.global_position.distance_to(site.global_position) <= _main.builder.data.build_reach + 1.0, "le bâtisseur est allé à la case")
 				_check(_main.builder.pending_orders() == 0, "file de chantiers vide")
 				_check(_played(&"built") >= 1, "son de fin de chantier")
+				_check(site.is_popping(), "fin de chantier : la tour fait « pop »")
 				_click(_main.board.cell_to_world(_cell))
 				_key(KEY_I)
 				_step = 3
@@ -89,6 +90,9 @@ func _process(_delta: float) -> bool:
 			_check(t.branch == 1 and t.chosen_branch().display_name == "Rafale", "I : branche Rafale choisie")
 			_check(t.fire_rate() > t.data.fire_rate, "Rafale : la cadence augmente")
 			_check(t.is_upgrading() and not t.is_built(), "la tour est hors service pendant l'amélioration")
+			_check(t.chosen_branch().emblem() == TowerBranch.Emblem.FIRE_RATE, "Rafale : emblème de cadence")
+			_check(load("res://data/towers/trebuchet.tres").branches[1].emblem() == TowerBranch.Emblem.SPLASH, "Mitraille : emblème de zone")
+			_check(load("res://data/towers/crossbow.tres").branches[0].emblem() == TowerBranch.Emblem.POWER, "Carreaux lourds : emblème de puissance (portée +10 % ne compte pas)")
 			_step = 30
 		30:
 			var t: Tower = _main.towers()[0]

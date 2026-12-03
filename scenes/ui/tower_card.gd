@@ -80,15 +80,4 @@ func _draw() -> void:
 
 ## Icône d'une tour (comme sur la carte) centrée en `center`, dans un carré de côté `px`.
 static func draw_tower_icon(ci: CanvasItem, t: TowerData, center: Vector2, px: float) -> void:
-	var half := px / 2.0
-	ci.draw_rect(Rect2(center - Vector2(half, half), Vector2(px, px)), Color(0.2, 0.2, 0.25))
-	var inner := px * 0.76
-	ci.draw_rect(Rect2(center - Vector2(inner, inner) / 2.0, Vector2(inner, inner)), Element.color(t.element))
-	var s := px / 34.0
-	if t.splash_radius > 0.0 and t.element == Element.Type.NONE:
-		ci.draw_circle(center, 6.0 * s, Color(0.25, 0.25, 0.3))
-	elif t.chain_count > 0 and t.element == Element.Type.NONE:
-		var c := Color(0.4, 0.3, 0.8)
-		ci.draw_line(center + Vector2(-6, -6) * s, center + Vector2(2, 0) * s, c, 3.0 * s)
-		ci.draw_line(center + Vector2(2, 0) * s, center + Vector2(-2, 2) * s, c, 3.0 * s)
-		ci.draw_line(center + Vector2(-2, 2) * s, center + Vector2(6, 8) * s, c, 3.0 * s)
+	TowerLook.draw_icon(ci, t, center, px)

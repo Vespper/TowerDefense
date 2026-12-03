@@ -8,7 +8,7 @@ Ne pas construire plus que l'étape en cours n'en demande.
 scenes/main/      partie (main.tscn, scène de démarrage) et apparition des vagues
 scenes/board/     terrain en grille et chemin fixe
 scenes/builder/   bâtisseur (personnage qui construit les tours)
-scenes/towers/    tour, projectile, effets (zone, éclair)
+scenes/towers/    tour, dessin par niveau et branche (TowerLook), projectile, effets (zone, éclair)
 scenes/enemies/   ennemi
 scenes/effects/   retours visuels de courte durée (éclatement à la mort, chiffres qui montent)
 scenes/audio/     bruitages (Sfx : table des sons, bus, volume)

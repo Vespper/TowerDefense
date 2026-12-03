@@ -15,3 +15,27 @@ extends Resource
 @export var chain_bonus: int = 0
 ## Ralentissement supplémentaire (0.1 = la cible garde 10 % de vitesse en moins).
 @export var slow_bonus: float = 0.0
+
+
+## Emblème que la branche donne à la tour, d'après son bonus dominant (voir TowerLook).
+enum Emblem { POWER, FIRE_RATE, RANGE, SPLASH, CHAIN, POISON, SLOW }
+
+## Seuil à partir duquel un bonus de cadence ou de portée donne son emblème à la branche.
+const NOTABLE_MULT := 1.15
+
+
+## Emblème : effet spécial d'abord (zone, rebonds, poison, entrave), puis cadence, portée, puissance.
+func emblem() -> Emblem:
+	if splash_bonus > 0.0:
+		return Emblem.SPLASH
+	if chain_bonus > 0:
+		return Emblem.CHAIN
+	if poison_mult > 1.0:
+		return Emblem.POISON
+	if slow_bonus > 0.0:
+		return Emblem.SLOW
+	if fire_rate_mult >= NOTABLE_MULT:
+		return Emblem.FIRE_RATE
+	if range_mult >= NOTABLE_MULT:
+		return Emblem.RANGE
+	return Emblem.POWER

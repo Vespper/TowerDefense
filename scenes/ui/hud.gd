@@ -56,10 +56,12 @@ Terre de sa corruption : +25 % · terre de la corruption opposée : −25 %"""
 ## Icône d'une tour, pour la fiche de la tour choisie.
 class TowerIconView extends Control:
 	var data: TowerData
+	var level: int = 1
+	var branch: TowerBranch
 
 	func _draw() -> void:
 		if data != null:
-			TowerCard.draw_tower_icon(self, data, size / 2.0, minf(size.x, size.y))
+			TowerLook.draw_icon(self, data, size / 2.0, minf(size.x, size.y) - 6.0, level, branch)
 
 
 ## Forme d'un ennemi comme sur la carte : rond, carré (Carapace) ou triangle (volant).
@@ -259,7 +261,7 @@ func _build_side_column(root: Control) -> void:
 	head.add_theme_constant_override("separation", 10)
 	_selection_box.add_child(head)
 	_selection_icon = TowerIconView.new()
-	_selection_icon.custom_minimum_size = Vector2(34, 34)
+	_selection_icon.custom_minimum_size = Vector2(40, 40)
 	_selection_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(_selection_icon)
 	var titles := VBoxContainer.new()
@@ -798,6 +800,8 @@ func show_selection(tower: Tower) -> void:
 		return
 	var d := tower.data
 	_selection_icon.data = d
+	_selection_icon.level = tower.level - 1 if tower.is_upgrading() else tower.level
+	_selection_icon.branch = tower.chosen_branch()
 	_selection_icon.queue_redraw()
 	_selection_title.text = d.display_name
 	_selection_title.add_theme_color_override("font_color", Element.color(d.element).lerp(COLOR_TEXT, 0.35))
